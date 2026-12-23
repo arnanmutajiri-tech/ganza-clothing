@@ -30,3 +30,5 @@ Put the file in `site/media/` and add a line to `CLIPS` in `src/data.js`, for ex
 ## Swapping the logo
 
 `site/img/slash.webp` (name), `head.webp` (gorilla), `nav.webp` (small name) and `icon.png` (tab icon).
+
+Full-size logo files with clear backgrounds are in `logo/`.
