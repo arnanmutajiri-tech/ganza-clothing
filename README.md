@@ -1,6 +1,6 @@
 # GANZA
 
-A clothing shop you enter through an animal's eye. Made by Arnan (arnan-project). Orders go to WhatsApp and are paid with MoMo after they are confirmed.
+A clothing shop you enter through an animal's eye. Made by Arnan (arnan-project). Orders go to WhatsApp with an order number and are paid with MoMo after they are confirmed.
 
 Scroll goes: portrait, into the eye, the iris becomes a ring of clothes, five pieces to browse, one jacket on a rail, a Kigali rooftop at night, Sagittarius, the shop, the four animals. Each of the four eyes has its own colours and its own five pieces.
 

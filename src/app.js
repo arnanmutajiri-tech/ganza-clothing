@@ -160,12 +160,27 @@ $('.bag-end').onsubmit = e => {
   e.preventDefault(); const f = e.target, name = f.elements.name, area = f.elements.area, miss = [name, area].find(i => !i.value.trim());
   [name, area].forEach(i => i.setAttribute('aria-invalid', !i.value.trim())); if (miss) { $('.bag-note').textContent = miss === name ? 'Add your name so we know who to answer.' : 'Add your area so we can plan delivery.'; miss.focus(); return; }
   const lines = bag.map(x => `${x.n} x ${byId(x.id).name}, ${byId(x.id).colour}, size ${x.size}: ${money(byId(x.id).price * x.n)}`);
-  const text = [`Hello GANZA, I would like to ${PREORDER ? 'pre-order' : 'order'}:`, '', ...lines, '', `Total: ${money(bag.reduce((a, x) => a + x.n * byId(x.id).price, 0))}`, `Name: ${name.value.trim()}`, `Area: ${area.value.trim()}`, '', 'I will pay with MoMo once you confirm.'].join('\n');
-  $('.bag-note').textContent = 'WhatsApp is opening with your order written out. Press send there, and pay with MoMo only after we confirm.';
-  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  const what = [...lines, '', `Total: ${money(bag.reduce((a, x) => a + x.n * byId(x.id).price, 0))}`, `Name: ${name.value.trim()}`, `Area: ${area.value.trim()}`].join('\n');
+  if (order.what !== what) order = { what, no: orderNo() }; // going back and forth keeps the number, a changed order gets a new one
+  const text = `${PREORDER ? 'Pre-order' : 'Order'} ${order.no}\nHello GANZA, I would like:\n\n${what}\n\nI will pay with MoMo once you confirm.`;
+  $('.order-no').textContent = order.no; $('.order-text').textContent = text; $('.order-copied').textContent = ''; $('.order-open').href = waLink(text);
+  step(true); $('#order-h').focus();
 };
-$('.foot .wa').href = `https://wa.me/${WHATSAPP}`;
-if (PREORDER) { $('.pv-add').textContent = 'Pre-order this'; $('.bag-pay').textContent = 'Pre-order on WhatsApp'; }
+let order = {};
+const waLink = text => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+// GZ, the day, and three characters nobody can misread, e.g. GZ-1223-K7M: buyer and shop use it to match a payment to an order
+function orderNo() { const d = new Date(), c = ['ACDEFHJKMNPRTUVWXY', '34679', 'ACDEFHJKMNPRTUVWXY'], r = crypto.getRandomValues(new Uint32Array(3)), two = n => String(n).padStart(2, '0'); return `GZ-${two(d.getMonth() + 1)}${two(d.getDate())}-${c.map((s, i) => s[r[i] % s.length]).join('')}`; }
+const step = on => { $('.order').hidden = !on; $('.bag-in').hidden = on; };
+async function copyOrder() {
+  const t = $('.order-text'); let ok = false;
+  try { await navigator.clipboard.writeText(t.textContent); ok = true; } catch { getSelection().selectAllChildren(t); try { ok = document.execCommand('copy'); } catch { /* the text stays selected */ } }
+  $('.order-copied').textContent = ok ? 'Copied.' : 'Hold the text above and choose Copy.';
+}
+$('.order-copy').onclick = copyOrder; $('.order-open').addEventListener('click', copyOrder); // copied as well, in case the chat opens empty
+$('.order-back').onclick = () => { step(false); $('.bag-pay').focus(); }; $('.order-x').onclick = () => bagD.close(); bagD.addEventListener('close', () => step(false));
+$('.order-tel').textContent = `+${WHATSAPP.replace(/^(\d{3})(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4')}`;
+$('.foot .wa').href = waLink('Hello GANZA, I have a question.');
+if (PREORDER) { $('.pv-add').textContent = 'Pre-order this'; $('.bag-pay').textContent = 'Review my pre-order'; }
 drawBag();
 
 /* ---------- F: full view ---------- */

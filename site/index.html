@@ -9,7 +9,7 @@
 <meta property="og:title" content="GANZA"><meta property="og:description" content="Scroll into the silverback's eye. The wardrobe is inside."><meta property="og:image" content="https://ganza-clothing.vercel.app/img/share.jpg"><meta property="og:type" content="website">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=047af703">
+<link rel="stylesheet" href="css/style.css?v=72b68708">
 </head>
 <body class="loading" data-animal="gorilla">
 <a class="skip" href="#shop">Skip to the shop</a>
@@ -99,7 +99,7 @@
     <fieldset class="pv-sizes"><legend>Size: <b></b></legend><div></div></fieldset>
     <button class="btn pv-add" type="button">Add to bag</button>
     <p class="pv-note" role="status"></p>
-    <p class="pv-how">Order on WhatsApp. Pay with MoMo after we confirm.</p>
+    <p class="pv-how">Order on WhatsApp. Arnan's team replies to confirm before you pay with MoMo.</p>
   </div>
 </dialog>
 
@@ -108,8 +108,16 @@
   <ul class="bag-list"></ul>
   <form class="bag-end" novalidate><p class="bag-total"><span>Total</span><b></b></p>
     <div class="who"><label>Your name<input name="name" autocomplete="name" maxlength="60" required></label><label>Your area<input name="area" autocomplete="address-level2" maxlength="80" placeholder="Kimironko, Kigali" required></label></div>
-    <button class="btn bag-pay" type="submit">Order on WhatsApp</button><p class="bag-note" role="status"></p></form></div>
+    <button class="btn bag-pay" type="submit">Review my order</button><p class="bag-note" role="status"></p></form></div>
+  <div class="order" hidden><header><h2 id="order-h" tabindex="-1">Order <span class="order-no"></span></h2><button class="order-x bag-x" type="button">Close</button></header>
+    <p class="order-say">One more step. Press Send in WhatsApp to place your order.</p>
+    <pre class="order-text"></pre>
+    <a class="btn order-open" target="_blank" rel="noopener">Open WhatsApp</a>
+    <button class="order-copy" type="button">Copy the order</button><p class="order-copied" role="status"></p>
+    <p class="order-help">Chat opened empty? Your order is already copied, so hold the message box and paste. You can also send it to <b class="order-tel"></b>.</p>
+    <p class="order-help">Arnan's team checks your pieces and replies on WhatsApp to confirm. Pay with MoMo only after that reply, and give your order number.</p>
+    <button class="lnk order-back" type="button">Change my order</button></div>
 </dialog>
-<script src="js/app.js?v=c447e49f" defer></script>
+<script src="js/app.js?v=e435084e" defer></script>
 </body>
 </html>
