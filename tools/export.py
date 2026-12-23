@@ -18,6 +18,10 @@ def eye(k):
         a=Image.fromarray((np.asarray(a)*f).clip(0,255).astype(np.uint8)).transform((2048,1152),0,(1,0,-12,0,1,1))
     return a
 import sys
+if sys.argv[1]=='sets':
+    for k,n in [('G4','ring'),('G5','rail'),('G6','rooftop')]:
+        for a in('leopard','lion','crane'): sv(Image.open(f'cut/r_{k}_{a}.png').convert('RGB'),f'{n}-{a}',85,((2560,''),(1400,'-m')))
+    sys.exit()
 if sys.argv[1]=='scenes':
     N={'G1':'gorilla','L2':'leopard','N2':'lion','C2':'crane'}
     for k,n in N.items():
@@ -40,6 +44,8 @@ P=lambda n:(f'cut/p_{n}',f'cut/pm_{n}')
 G={'gorilla-back':('cut/r_G3','cut/G3'),'leopard-back':('src/L1','cut/L1'),'lion-back':('src/N1','cut/N1'),'crane-back':('src/C1','cut/C1'),'cap':('cut/r_K1','cut/K1'),
  **{n:P(n) for n in ['gorilla-front','leopard-front','lion-front','crane-front','tee','hoodie','hoodie-front',*[f's{k}' for k in range(1,13)]]},
  **{n:P('plain-'+n) for n in ['back','front','wback','wfront']}}
+NEW=['fire','archer','gsweats','kid','mjog','lhood','slash','clawox','twotone','eye','coach','jeansice','jeans','joggers']
+if 'new' in sys.argv: G={n:P(n) for x in NEW for n in(x,x+'-b')};G.update({n:P(n) for n in('hills','hills-b','centaur','orbit','mcap','plain-front','s6')});G['front']=G.pop('plain-front')
 if len(sys.argv)>1: a,b=map(int,sys.argv[1].split('/'));G=dict(list(G.items())[a::b])
 for n,(a,m) in G.items():
     c=np.asarray(Image.open(a+'.png').convert('RGB'));M=np.asarray(Image.open(m+'.png').convert('L').resize((2048,2048)))

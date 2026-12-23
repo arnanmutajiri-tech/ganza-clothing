@@ -1,48 +1,74 @@
-// Animals: eye = centre of the iris in the portrait (0..1) and its radius as a share of the picture height.
+// The four eyes. eye = centre of the iris in the portrait (0..1) and its radius as a share of the picture height.
+// Each one opens onto its own ring, rail and rooftop, and its own five pieces (see SETS below).
 export const ANIMALS = [
-  { id: 'gorilla', name: 'Silverback', eye: [0.5458, 0.4230, 0.0138], glow: [0.62, 0.36, 0.14], line: 'He leads. Everyone else follows.' },
-  { id: 'leopard', name: 'Leopard', eye: [0.5650, 0.3823, 0.0269], glow: [0.36, 0.44, 0.17], line: 'You never see it. It saw you.' },
-  { id: 'lion', name: 'Lion', eye: [0.5573, 0.4217, 0.0179], glow: [0.60, 0.13, 0.10], line: 'Went quiet for years, then came back.' },
-  { id: 'crane', name: 'Crowned crane', eye: [0.4895, 0.4286, 0.0193], glow: [0.32, 0.50, 0.66], line: 'Born with the crown already on.' }
+  { id: 'gorilla', name: 'Silverback', eye: [0.5458, 0.4230, 0.0138], glow: [0.62, 0.36, 0.14], line: 'Browns, black and amber.' },
+  { id: 'leopard', name: 'Leopard', eye: [0.5650, 0.3823, 0.0269], glow: [0.36, 0.44, 0.17], line: 'Moss, black and gold.' },
+  { id: 'lion', name: 'Lion', eye: [0.5573, 0.4217, 0.0179], glow: [0.60, 0.13, 0.10], line: 'Oxblood and sand.' },
+  { id: 'crane', name: 'Crowned crane', eye: [0.4895, 0.4286, 0.0193], glow: [0.32, 0.50, 0.66], line: 'Ice blue, white and ink.' }
 ];
 
 // Prices in RWF, one per kind of piece.
-export const PRICE = { tee: 10000, hoodie: 15000, bomber: 20000, cap: 5000, jacket: 15000, joggers: 12000, jeans: 15000 };
+export const PRICE = { tee: 10000, joggers: 12000, hoodie: 15000, jacket: 15000, sweats: 15000, jeans: 15000, bomber: 20000, cap: 5000 };
 // Set to false once the clothes are in stock: the word "Pre-order" disappears everywhere.
 export const PREORDER = true;
 // Orders go to this WhatsApp number, with country code and no plus sign.
 export const WHATSAPP = '250794421175';
 
+export const CLOTH = { tee: 'Heavy cotton', joggers: 'Brushed cotton', hoodie: 'Brushed cotton', jacket: 'Coach jacket', sweats: 'Wide leg, brushed cotton', jeans: 'Baggy denim', bomber: 'Satin', cap: 'Washed cotton' };
 const LETTERS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-const piece = p => ({ short: p.name, price: PRICE[p.kind], glow: [0.5, 0.5, 0.55], ...p });
+export const SIZES = { tee: LETTERS, joggers: LETTERS, hoodie: LETTERS, jacket: LETTERS, sweats: LETTERS, bomber: LETTERS, jeans: ['28', '30', '32', '34', '36', '38'], cap: ['One size'] };
+export const money = n => 'RWF ' + n.toLocaleString('en-US');
 
-// The pieces built on the two logos: the ink claw gorilla and the ink slash name.
-const LOGO = [
-  piece({ id: 'claw', name: 'Ink claw bomber', kind: 'bomber', colour: 'Black', field: '#b9bdc2', glow: [0.55, 0.57, 0.62], hero: 'gorilla-back', other: 'gorilla-front',
-    about: 'Black satin with the clawed silverback stitched across the whole back in one bone-white thread. The name sits small on the chest.' }),
-  piece({ id: 'tee', name: 'Claw and name tee', kind: 'tee', field: '#c98a43', glow: [0.75, 0.45, 0.16], hero: 'tee', other: 'back',
-    about: 'Heavy cotton, cut wide. The clawed head with the inked name under it, one flat screen print in bone white.' }),
-  piece({ id: 'hoodie', name: 'Ink claw hoodie', kind: 'hoodie', field: '#d6d3cc', glow: [0.60, 0.58, 0.55], hero: 'hoodie', other: 'hoodie-front',
-    about: 'Charcoal brushed cotton with a deep hood. The clawed head takes up the back, and the name sits small on the chest.' }),
-  piece({ id: 'cap', name: 'Ink slash cap', kind: 'cap', field: '#6f7680', glow: [0.50, 0.54, 0.60], hero: 'cap',
-    about: 'Washed black cotton with the inked name stitched on the front and one line of amber stitching round the brim.' })
+// hero = the side with the big artwork, other = the opposite side, field = the colour behind it, sw = its swatch,
+// art = number of the drawing (shown when you point at the tile), same = the same piece in another colour.
+const P = (id, kind, name, colour, sw, field, glow, about, x = {}) => ({ id, kind, name, colour, sw, field, glow, about, price: PRICE[kind], hero: id, other: kind === 'cap' ? null : `${id}-b`, ...x });
+
+const gorilla = [
+  P('claw', 'bomber', 'Ink claw bomber', 'Black', '#17171a', '#b08a63', [0.58, 0.38, 0.22], 'Black satin with the clawed silverback stitched across the whole back in one bone-white thread. The name sits small on the chest.', { hero: 'gorilla-back', other: 'gorilla-front' }),
+  P('fire', 'hoodie', 'Fur on fire hoodie', 'Brown', '#4d3325', '#dc9a45', [0.70, 0.38, 0.12], 'He is not angry. This is just how warm he runs. Printed big on the back of a dark brown hoodie, the name small on the chest.', { art: 10 }),
+  P('archer', 'tee', 'Silverback archer tee', 'Brown', '#4d3325', '#cbb197', [0.52, 0.36, 0.24], 'He put the banana down and picked up a bow. Full back print in silver and amber inks, the A mark small on the chest.', { art: 1 }),
+  P('s6', 'tee', 'Amber chrome tee', 'Black', '#1a1a1b', '#6b4527', [0.68, 0.42, 0.14], 'Graffiti letters poured in amber, with an arrowhead where the tail should be.', { art: 6, other: 'back' }),
+  P('gsweats', 'sweats', 'Claw baggy sweats', 'Brown', '#4d3325', '#e2d3bf', [0.48, 0.32, 0.20], 'Wide from the hip down. The clawed head sits above the knee, the name is stitched on the back pocket.')
 ];
+const leopard = [
+  P('hills', 'bomber', 'Thousand hills bomber', 'Moss', '#434b30', '#c9a544', [0.42, 0.46, 0.18], 'An archer on the top of a volcano, the sun behind, and hills all the way down. Stitched on moss satin.', { art: 12 }),
+  P('s9', 'tee', 'Racing tee', 'Black', '#1a1a1b', '#dc9f1f', [0.62, 0.46, 0.10], 'A horse at full speed, the name holding on behind it, and a zigzag line for the road.', { art: 9, other: 'front' }),
+  P('kid', 'tee', 'Gorilla kid tee', 'Moss', '#434b30', '#9aa27a', [0.40, 0.46, 0.22], 'Bomber jacket, rolled jeans, first bow. He is going to be a problem in ten years.', { art: 11 }),
+  P('mjog', 'joggers', 'Ink slash joggers', 'Moss', '#434b30', '#d8cfae', [0.44, 0.46, 0.24], 'Soft inside, cuffed at the ankle. The name stitched on the thigh and the clawed head on the back pocket.', { same: 'joggers' }),
+  P('mcap', 'cap', 'Ink slash cap', 'Moss', '#434b30', '#5d6540', [0.36, 0.42, 0.20], 'Washed moss cotton with the inked name stitched on the front.', { same: 'cap' })
+];
+const lion = [
+  P('centaur', 'bomber', 'Centaur bomber', 'Oxblood', '#641d23', '#cdb089', [0.62, 0.14, 0.12], 'Half horse, all aim, and a mane any lion would respect. Sagittarius stitched across oxblood satin.', { art: 2, other: 'lion-front' }),
+  P('slash', 'tee', 'Ink slash tee', 'Sand', '#ccb28c', '#8e2f33', [0.58, 0.40, 0.26], 'The name in one breath of ink, with the arrow straight through it. Printed across the front of a sand tee.', { art: 4 }),
+  P('lhood', 'hoodie', 'Ink slash hoodie', 'Oxblood', '#641d23', '#e0cba6', [0.60, 0.12, 0.12], 'Deep red, deep hood. The name goes across the whole back in bone white.'),
+  P('twotone', 'sweats', 'Side panel sweats', 'Oxblood', '#641d23', '#b98d63', [0.55, 0.12, 0.10], 'Oxblood down the middle, darker down the sides, and the name running down the leg.'),
+  P('clawox', 'tee', 'Ink claw tee', 'Oxblood', '#641d23', '#c4483b', [0.58, 0.14, 0.12], 'Three scratches and he did not blink. One flat print in bone white, big on the back.', { art: 5, same: 's5' })
+];
+const crane = [
+  P('orbit', 'bomber', 'Arrow orbit bomber', 'Ice blue', '#a9c9dd', '#2c4157', [0.36, 0.54, 0.70], 'Tall ink letters and an arrow that went all the way round the planet to come back. Stitched on ice blue satin.', { art: 8, other: 'crane-front' }),
+  P('s3', 'tee', 'Star breaker tee', 'White', '#e9e7e2', '#7c9db4', [0.42, 0.56, 0.68], 'One arrow, one star, one of them loses. Full back print on white.', { art: 3, other: 'wfront' }),
+  P('eye', 'tee', 'The eye tee', 'Ice blue', '#a9c9dd', '#e3e8ea', [0.34, 0.52, 0.66], 'The quiet one. The name inside an eye, dotted lashes, one star.', { art: 7 }),
+  P('coach', 'jacket', 'Ink slash coach jacket', 'Light grey', '#c2c8cd', '#4d6a80', [0.44, 0.54, 0.62], 'A light jacket with snap buttons. The name is small on the chest and big on the back.', { hero: 'coach-b', other: 'coach' }),
+  P('jeansice', 'jeans', 'Ink claw jeans', 'Ice wash', '#a5bccb', '#c8d6de', [0.40, 0.54, 0.64], 'Baggy, light wash, long enough to stack on your shoes. The clawed head on one leg, the name on the back pocket.', { same: 'jeans' })
+];
+// These go with all four.
+export const BASICS = [
+  P('s2', 'hoodie', 'Centaur hoodie', 'Charcoal', '#3a3a3b', '#b5834a', [0.6, 0.4, 0.2], 'Sagittarius the way it should look: half horse, all aim. Printed across the whole back of the charcoal hoodie.', { art: 2, other: 'hoodie-front' }),
+  P('s5', 'tee', 'Ink claw tee', 'White', '#e9e7e2', '#a5342e', [0.5, 0.5, 0.55], 'Three scratches and he did not blink. The GANZA head, printed big on the back of a white tee.', { art: 5, other: 'wfront', same: 'clawox' }),
+  P('joggers', 'joggers', 'Ink slash joggers', 'Black', '#1a1a1b', '#c9c3b6', [0.5, 0.5, 0.55], 'Soft inside, cuffed at the ankle. The name stitched on the thigh and the clawed head on the back pocket.', { same: 'mjog' }),
+  P('jeans', 'jeans', 'Ink claw jeans', 'Washed black', '#2e2e30', '#8d9198', [0.5, 0.5, 0.55], 'Baggy, washed black, long enough to stack on your shoes. The clawed head on one leg, the name on the back pocket.', { same: 'jeansice' }),
+  P('cap', 'cap', 'Ink slash cap', 'Black', '#1a1a1b', '#dcb06a', [0.5, 0.5, 0.55], 'Washed black cotton with the inked name stitched on the front and one line of amber stitching round the brim.', { same: 'mcap' })
+];
+// What each eye opens onto, in the order of ANIMALS. The first piece must stay a bomber: it lands on the one in the rail photo.
+export const SETS = [gorilla, leopard, lion, crane];
 // The animal bombers: a smaller list, lower on the page.
 export const ANIMAL_PIECES = [
-  piece({ id: 'leopard', name: 'Leopard bomber', kind: 'bomber', colour: 'Moss', field: '#7c8660', glow: [0.40, 0.48, 0.22], hero: 'leopard-back', other: 'leopard-front',
-    about: 'Moss satin that goes almost black in the shade, the way a leopard does. Amber eyes, stitched whiskers.' }),
-  piece({ id: 'lion', name: 'Lion bomber', kind: 'bomber', colour: 'Oxblood', field: '#8e2f33', glow: [0.62, 0.14, 0.14], hero: 'lion-back', other: 'lion-front',
-    about: 'Oxblood satin with a full mane across the shoulders. The quietest face in the list, and the loudest jacket.' }),
-  piece({ id: 'crane', name: 'Crane bomber', kind: 'bomber', colour: 'Ice blue', field: '#a9c3d3', glow: [0.42, 0.62, 0.78], hero: 'crane-back', other: 'crane-front',
-    about: 'Ice blue satin with a grey crowned crane mid-turn, its crown in gold thread.' })
+  P('leopard', 'bomber', 'Leopard bomber', 'Moss', '#434b30', '#7c8660', [0.40, 0.48, 0.22], 'Moss satin that goes almost black in the shade, the way a leopard does. Amber eyes, stitched whiskers.', { hero: 'leopard-back', other: 'leopard-front' }),
+  P('lion', 'bomber', 'Lion bomber', 'Oxblood', '#641d23', '#8e2f33', [0.62, 0.14, 0.14], 'Oxblood satin with a full mane across the shoulders. The quietest face in the list, and the loudest jacket.', { hero: 'lion-back', other: 'lion-front' }),
+  P('crane', 'bomber', 'Crane bomber', 'Ice blue', '#b4d0df', '#a9c3d3', [0.42, 0.62, 0.78], 'Ice blue satin with a grey crowned crane mid-turn, its crown in gold thread.', { hero: 'crane-back', other: 'crane-front' })
 ];
-export const TINTS = {
-  tee: [['Black', null, '#1a1a1b'], ['Moss', [0.36, 0.42, 0.24], '#3b4429'], ['Oxblood', [0.50, 0.11, 0.13], '#5a1a1e'], ['Night blue', [0.15, 0.23, 0.42], '#1e2a45']],
-  hoodie: [['Charcoal', null, '#3a3a3b'], ['Moss', [0.36, 0.42, 0.24], '#3b4429'], ['Oxblood', [0.50, 0.11, 0.13], '#5a1a1e'], ['Night blue', [0.15, 0.23, 0.42], '#1e2a45']],
-  cap: [['Black', null, '#1a1a1b'], ['Moss', [0.36, 0.42, 0.24], '#3b4429'], ['Oxblood', [0.50, 0.11, 0.13], '#5a1a1e'], ['Night blue', [0.15, 0.23, 0.42], '#1e2a45']]
-};
-export const SIZES = { bomber: LETTERS, tee: LETTERS, hoodie: LETTERS, jacket: LETTERS, joggers: LETTERS, jeans: ['28', '30', '32', '34', '36', '38'], cap: ['One size'] };
-export const money = n => 'RWF ' + n.toLocaleString('en-US');
+const ALL = [...SETS.flat(), ...BASICS, ...ANIMAL_PIECES];
+export const byId = id => ALL.find(p => p.id === id);
 
 // Drop a clip here and it plays over that stretch of the film, driven by the scroll.
 // from/to are the same 0..1 film positions used in film.js, e.g. { from: 0.02, to: 0.30, src: 'media/v1.mp4' }.
@@ -54,25 +80,3 @@ export const FACTS = {
   lion: { h: 'Lion', rw: 'Intare', x: '50%', t: 'Gone from Akagera for more than 15 years. In 2015 seven were brought in from South Africa, and the roar came back.', src: 'https://www.africanparks.org/node/165', by: 'African Parks' },
   crane: { h: 'Grey crowned crane', rw: 'Umusambi', x: '52%', t: 'The bird with its own crown. The latest national count found 1,438 of them in Rwanda.', src: 'https://atta.travel/resource/rwanda-s-grey-crowned-crane-population-reaches-nearly-1-500.html', by: 'ATTA' }
 };
-// The twelve drawings. art = the drawing itself, shown when you point at the tile.
-const A = (n, name, field, other, about, extra) => piece({ id: `s${n}`, art: `art-${n}`, name, kind: 'tee', colour: 'Black', field, hero: `s${n}`, other, about, ...extra });
-const DRAWINGS = [
-  A(1, 'Silverback archer tee', '#565b66', 'front', 'He put the banana down and picked up a bow. Full back print in silver and amber inks, the A mark small on the chest.'),
-  A(2, 'Centaur hoodie', '#b5834a', 'hoodie-front', 'Sagittarius the way it should look: half horse, all aim. Printed across the whole back of the charcoal hoodie.', { kind: 'hoodie', colour: 'Charcoal', glow: [0.75, 0.45, 0.16] }),
-  A(3, 'Star breaker tee', '#c65a26', 'wfront', 'One arrow, one star, one of them loses. Full back print on white.', { colour: 'White', glow: [0.62, 0.28, 0.10] }),
-  A(4, 'Ink slash tee', '#8d9198', 'wback', 'The name in one breath of ink, with the arrow straight through it. This is the GANZA wordmark.', { colour: 'White' }),
-  A(5, 'Ink claw tee', '#a5342e', 'wfront', 'Three scratches and he did not blink. The GANZA head, printed big on the back of a white tee.', { colour: 'White' }),
-  A(6, 'Amber chrome tee', '#3a2a1a', 'back', 'Graffiti letters poured in amber chrome, with an arrowhead where the tail should be.'),
-  A(7, 'The eye tee', '#5e8291', 'back', 'The quiet one. The name inside an eye, dotted lashes, one star.'),
-  A(8, 'Arrow orbit tee', '#c9c3b6', 'back', 'Tall white letters and an arrow that went all the way round the planet to come back.'),
-  A(9, 'Racing tee', '#dc9f1f', 'front', 'A horse at full speed, the name holding on behind it, and a zigzag line for the road.'),
-  A(10, 'Fur on fire tee', '#7a2d13', 'back', 'He is not angry. This is just how warm he runs.'),
-  A(11, 'Gorilla kid tee', '#7098b3', 'back', 'Bomber jacket, rolled jeans, first bow. He is going to be a problem in ten years.'),
-  A(12, 'Thousand hills tee', '#33463a', 'back', 'An archer on the top of a volcano, the sun behind, and hills all the way down.', { glow: [0.62, 0.42, 0.12] })
-];
-const ALL = [...LOGO, ...DRAWINGS, ...ANIMAL_PIECES];
-export const byId = id => ALL.find(p => p.id === id);
-// The main collection, in shop order. The first two get the big tiles, the last two the wide ones.
-export const COLLECTION = ['s2', 'claw', 's4', 's5', 's1', 's3', 's12', 'tee', 'hoodie', 'cap', 's8', 's10', 's6', 's7', 's9', 's11'].map(byId);
-// The pieces that turn in the film. The first must stay a bomber: it lands on the one in the rail photo.
-export const FILM_PIECES = ['claw', 's2', 's4', 's1', 's3', 's12', 'cap'].map(byId);

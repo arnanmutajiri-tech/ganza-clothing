@@ -1,6 +1,6 @@
 // The scroll film: portrait > eye > ring of clothes > the pieces > the rail > the rooftop.
 import * as THREE from 'three';
-import { ANIMALS, FILM_PIECES, CLIPS } from './data.js';
+import { ANIMALS, SETS, CLIPS } from './data.js';
 import { Garment, tex } from './garment.js';
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -10,7 +10,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // Where each part of the film sits, 0..1 along the scroll.
 export const AT = { zoom: 0, ring: 0.27, through: 0.42, pieces: 0.50, last: 0.76, rail: 0.795, roof: 0.895 };
-const N = FILM_PIECES.length, STEP = Math.PI * 2 / N, RAD = 1.55;
+const N = SETS[0].length, STEP = Math.PI * 2 / N, RAD = 1.55;
 
 const frag = `
 precision highp float;
@@ -111,7 +111,7 @@ export class Film {
     this.cam0 = new THREE.Camera();
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(30, 1, 0.1, 30);
     this.ring = new THREE.Group(); this.scene.add(this.ring); this.pieces = [];
-    this.animal = 0; this.p = 0; this.lastLog = null; this.spin = 0; this.mouse = [0, 0]; this.glow = [...ANIMALS[0].glow]; this.front = -1;
+    this.sets = []; this.on = 0; this.animal = 0; this.p = 0; this.lastLog = null; this.spin = 0; this.mouse = [0, 0]; this.glow = [...ANIMALS[0].glow]; this.front = -1;
   }
   async portrait(i) {
     const a = ANIMALS[i], s = this.s;
@@ -120,17 +120,28 @@ export class Film {
   }
   async start() { const x = await this.portrait(0); this.setA(x); }
   setA(x) { const u = this.u; u.tA.value = x.t; u.tAm.value = x.m; u.tAe.value = x.e; u.uEyeA.value.set(...x.a.eye); }
+  // everything behind one eye: its ring, its rail, its rooftop and its pieces
+  load(i) {
+    if (this.sets[i]) return this.sets[i].ready;
+    const s = this.s, k = i ? `-${ANIMALS[i].id}` : '', x = this.sets[i] = { pieces: SETS[i].map(p => { const g = new Garment(p, this.small, this.small ? 48 : 72); g.obj.visible = false; this.ring.add(g.obj); return g; }) };
+    x.ready = Promise.all([tex(`img/ring${k}${s}.webp`), tex(`img/rail${k}${s}.webp`), tex(`img/rooftop${k}${s}.webp`), ...x.pieces.map(g => g.ready)]).then(t => { x.pics = t.slice(0, 3); });
+    return x.ready;
+  }
+  async wear(i) {
+    this.want = i; await this.load(i); if (this.want !== i) return;
+    const old = this.sets[this.on], x = this.sets[i], u = this.u;
+    if (old !== x) { old.pieces.forEach(g => { g.obj.visible = false; if (this.small) g.rest(); }); if (this.small) old.pics?.forEach(t => t.dispose()); }
+    [u.tRing.value, u.tRail.value, u.tRoof.value] = x.pics; this.on = i; this.pieces = x.pieces;
+  }
   async rest() {
-    const s = this.s, set = (k, f) => tex(`img/${f}${s}.webp`).then(t => { this.u[k].value = t; });
-    await set('tRing', 'ring');
-    this.pieces = FILM_PIECES.map(p => { const g = new Garment(p, this.small, this.small ? 48 : 72); this.ring.add(g.obj); return g; });
-    await Promise.all([set('tRail', 'rail'), set('tRoof', 'rooftop'), ...this.pieces.map(g => g.ready)]);
+    await this.wear(this.animal);
     await Promise.all([1, 2, 3].map(i => this.portrait(i)));
+    if (!this.small) for (const i of [1, 2, 3]) await this.load(i);
     this.all = true;
   }
   async choose(i) {
     if (i === this.animal && !this.moving) return;
-    this.animal = i; const n = this.token = (this.token || 0) + 1;
+    this.animal = i; this.wear(i).catch(() => {}); const n = this.token = (this.token || 0) + 1;
     const x = await this.portrait(i); if (n !== this.token) return;
     if (this.moving) this.setA(this.moving);
     this.u.tB.value = x.t; this.u.tBm.value = x.m; this.u.uEyeB.value.set(...x.a.eye); this.moving = x; this.mt = 0;
@@ -173,7 +184,7 @@ export class Film {
     u.uGlowA.value = smooth(span(p, AT.pieces - 0.03, AT.pieces + 0.01)) * (1 - smooth(span(p, AT.rail, AT.rail + 0.05)));
     const t = turn * N, k = Math.floor(t), f = t - k, ease = k + smooth(smooth(clamp((f - 0.28) / 0.72))) ;
     this.turn = ease + this.spin; const front = this.frontNow = ((Math.round(this.turn) % N) + N) % N;
-    const target = p < AT.through ? ANIMALS[this.animal].glow : FILM_PIECES[front].glow;
+    const target = p < AT.through ? ANIMALS[this.animal].glow : SETS[this.on][front].glow;
     for (let i = 0; i < 3; i++) this.glow[i] = lerp(this.glow[i], target[i], this.still ? 1 : 0.07); u.uGlow.value.set(...this.glow);
     this.r.clear(); this.r.render(this.bg, this.cam0);
     if (inn > 0 && p < AT.rail + 0.06 && this.pieces.length) this.drawPieces(inn, p, time);

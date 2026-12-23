@@ -21,12 +21,9 @@ void main(){
   gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
 const fs = `
-uniform sampler2D tMap; uniform float uAlpha, uShade, uTinted, uSide; uniform vec3 uTint, uRim; varying vec2 vUv; varying vec3 vN;
+uniform sampler2D tMap; uniform float uAlpha, uShade, uSide; uniform vec3 uRim; varying vec2 vUv; varying vec3 vN;
 void main(){
   vec4 c = texture2D(tMap,vUv); float edge = clamp((c.a-.5)/max(fwidth(c.a),.02)+.5,0.,1.); if(edge<.02) discard;
-  float l = dot(c.rgb,vec3(.3,.59,.11)), sat = max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
-  float cloth = (1.-smoothstep(.27,.42,l))*(1.-smoothstep(.12,.25,sat));
-  c.rgb = mix(c.rgb, uTint*(.16+2.6*l), cloth*uTinted);
   vec3 n = normalize(vN);
   float k = .70+.38*max(0.,dot(n,normalize(vec3(-.25,.35,.9))));
   float rim = pow(1.-abs(n.z),3.);
@@ -42,13 +39,13 @@ export class Garment {
     const side = async (name, dir) => {
       const [map, dep] = await Promise.all([tex(`img/g-${name}${s}.webp`), tex(`img/d-${name}.png`)]);
       const m = new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true, side: this.full ? THREE.FrontSide : THREE.DoubleSide,
-        uniforms: { tMap: { value: map }, tDepth: { value: dep }, uDeep: { value: deep }, uSide: { value: dir }, uAlpha: { value: this.alpha ?? 1 }, uShade: { value: 1 }, uTinted: { value: 0 }, uTint: { value: new THREE.Vector3() }, uRim: { value: new THREE.Vector3(...p.glow) } } });
-      if (this._tint) { m.uniforms.uTinted.value = 1; m.uniforms.uTint.value.set(...this._tint); }
+        uniforms: { tMap: { value: map }, tDepth: { value: dep }, uDeep: { value: deep }, uSide: { value: dir }, uAlpha: { value: this.alpha ?? 1 }, uShade: { value: 1 }, uRim: { value: new THREE.Vector3(...p.glow) } } });
       this.mats.push(m); this.obj.add(new THREE.Mesh(geo, m));
     };
     // hero = the side with the big artwork (the back, except on the tee); it is the side facing the viewer at angle 0
     this.ready = Promise.all(this.full ? [side(p.hero, 1), side(p.other, -1)] : [side(p.hero, 1)]);
   }
   set(alpha, shade) { this.alpha = alpha; for (const m of this.mats) { m.uniforms.uAlpha.value = alpha; m.uniforms.uShade.value = shade; } this.obj.visible = alpha > 0.004; }
-  tint(t) { this._tint = t; for (const m of this.mats) { m.uniforms.uTinted.value = t ? 1 : 0; if (t) m.uniforms.uTint.value.set(...t); } }
+  // give the graphics memory back; it fills again by itself if the piece is shown later
+  rest() { this.obj.visible = false; for (const m of this.mats) m.uniforms.tMap.value.dispose(); }
 }

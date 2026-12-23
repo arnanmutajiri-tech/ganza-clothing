@@ -37,7 +37,7 @@ def pr(base,layer):
     l=base@np.array([.3,.59,.11],np.float32);fold=l/np.maximum(nd.gaussian_filter(l,60),.02);fold=np.clip(.55+.45*fold,.7,1.18)[...,None]
     return base*(1-al)+L[...,:3]*fold*al
 T=dict(back=(img('src/B5.png'),matte('cut/B5.png')))
-t1=img('src/T1.png');l=t1.max(-1);T['front']=(fill(t1,region(.283,.23,.725,.68),matte('cut/T1.png')),matte('cut/T1.png'))
+t1=img('src/T1.png');l=t1.max(-1);tm=matte('cut/T1.png');r=np.clip((np.arange(S)/S-.67)/.17,0,1)[:,None,None].astype(np.float32);r=r*r*(3-2*r);T['front']=(fill(t1,region(.283,.23,.725,.84),tm)*(1-r)+fill(t1,region(.283,.23,.725,.68),tm)*r,tm)
 h=img('src/H1.png');T['hback']=(fill(h,region(.285,.298,.70,.75),matte('cut/H1.png'),(.765,.825)),matte('cut/H1.png'));T['hfront']=(img('src/B4.png'),matte('cut/B4.png'))
 out={}
 def save(name,a,m):

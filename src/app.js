@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { ANIMALS, FILM_PIECES, COLLECTION, ANIMAL_PIECES, TINTS, SIZES, FACTS, PREORDER, WHATSAPP, byId, money } from './data.js';
+import { ANIMALS, SETS, BASICS, ANIMAL_PIECES, CLOTH, SIZES, FACTS, PREORDER, WHATSAPP, byId, money } from './data.js';
 import { Film, AT, span, smooth, clamp } from './film.js';
 import { Viewer } from './viewer.js';
 
@@ -14,11 +14,18 @@ const dark = f => { const n = parseInt(f.slice(1), 16); return (n >> 16) * .3 + 
 const eyes = $('.eyes');
 ANIMALS.forEach((a, i) => { const b = el('button', 'eye', `<img src="img/${a.id}-chip.webp" alt="" width="240" height="240">`); b.type = 'button'; b.setAttribute('aria-label', a.name); b.setAttribute('aria-pressed', i === 0); b.onclick = () => choose(i); eyes.append(b); });
 const tile = p => {
-  const second = p.art || (p.other && `g-${p.other}-m`), b = el('button', `tile${second ? ' two' : ''}${dark(p.field) ? ' dark' : ''}${p.colour === 'White' ? ' lite' : ''}`, `<i class="in3" data-par="${small ? 14 : 26}"><img src="img/g-${p.hero}-m.webp" alt="" loading="lazy" width="720" height="720">${second ? `<img${p.art ? ' class="art"' : ''} src="img/${second}.webp" alt="" loading="lazy" width="900" height="900">` : ''}</i><b>${p.name}</b><span>${money(p.price)}</span>`);
+  const second = p.art ? `art-${p.art}` : p.other && `g-${p.other}-m`, b = el('button', `tile${second ? ' two' : ''}${dark(p.field) ? ' dark' : ''}${p.colour === 'White' ? ' lite' : ''}`, `<i class="in3" data-par="${small ? 14 : 26}"><img src="img/g-${p.hero}-m.webp" alt="" loading="lazy" width="720" height="720">${second ? `<img${p.art ? ' class="art"' : ''} src="img/${second}.webp" alt="" loading="lazy" width="900" height="900">` : ''}</i><b>${p.name}</b><span>${money(p.price)}</span>`);
   b.type = 'button'; b.dataset.open = p.id; b.style.setProperty('--f', p.field); return b;
 };
-$('.wall').append(...COLLECTION.map(tile)); $('.trio').append(...ANIMAL_PIECES.map(tile));
-if (!small) $$('.wall .tile:nth-child(-n+2) img:not(.art)').forEach(i => { i.src = i.src.replace('-m.webp', '.webp'); });
+// the shop: one group of five for each eye, then the pieces that go with all of them
+const wall = list => { const w = el('div', 'wall'); w.append(...list.map(tile)); if (!small) { const i = $('.tile img:not(.art)', w); i.src = i.src.replace('-m.webp', '.webp'); } return w; };
+const groups = $('.groups');
+SETS.forEach((list, i) => {
+  const a = ANIMALS[i], g = el('section', 'group', `<header><img src="img/${a.id}-chip.webp" alt="" loading="lazy" width="240" height="240"><h3>${a.name}</h3><p>${a.line}</p><button class="lnk" type="button">Go in through this eye</button></header>`);
+  g.id = `set-${a.id}`; $('.lnk', g).onclick = () => enter(i); g.append(wall(list)); groups.append(g);
+});
+{ const g = el('section', 'group', '<header><h3>Every day</h3><p>Black, white and charcoal. These go with all four.</p></header>'); g.append(wall(BASICS)); groups.append(g); }
+$('.trio').append(...ANIMAL_PIECES.map(tile));
 const panels = $('.panels');
 Object.entries(FACTS).forEach(([id, f], i) => {
   const d = el('article', `panel${i ? '' : ' on'}`, `<img src="img/${id}${small ? '-m' : ''}.webp" alt="${f.h}" loading="lazy" width="2048" height="1152"><div class="panel-t"><div class="panel-n"><h3>${f.h}</h3><p>${f.rw}</p></div><div class="panel-f"><p>${f.t}</p><a href="${f.src}" target="_blank" rel="noopener">Source: ${f.by}</a></div></div>`);
@@ -41,24 +48,33 @@ const who = $('.hero-who'), hero = $('.hero');
 const re = (n, c = 'swap') => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
 function choose(i) {
   const a = ANIMALS[i]; body.dataset.animal = a.id; $$('.eye').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  $('.hero-name').textContent = a.name; $('.hero-line').textContent = a.line; re(who); film?.choose(i);
+  $('.hero-name').textContent = a.name; $('.hero-line').textContent = a.line; re(who); film?.choose(i); dress(i);
 }
 const show = (n, o) => { n.style.setProperty('--o', o.toFixed(3)); n.classList.toggle('on', o > .01); };
 const hump = (p, a, b, c, d) => smooth(span(p, a, b)) * (1 - smooth(span(p, c, d)));
 const piece = $('.piece'), dots = $('.piece-dots'); let cur = -1;
-FILM_PIECES.forEach((p, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', p.name); b.onclick = () => turnTo(i); dots.append(b); });
+let set = SETS[0];
+set.forEach((p, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', p.name); b.onclick = () => turnTo(i); dots.append(b); });
 function setPiece(i) {
-  if (i === cur) return; cur = i; const p = FILM_PIECES[i]; $('h2', piece).textContent = p.name; $('.piece-kind').textContent = `${{ bomber: 'Satin', tee: 'Heavy cotton', hoodie: 'Brushed cotton', cap: 'Washed cotton' }[p.kind]}, ${(p.colour || 'Black').toLowerCase()}`;
+  if (i === cur) return; cur = i; const p = set[i]; $('h2', piece).textContent = p.name; $('.piece-kind').textContent = `${CLOTH[p.kind]}, ${p.colour.toLowerCase()}`;
   $('.piece-price').textContent = money(p.price); $('.piece-flip').hidden = !p.other; $$('button', dots).forEach((b, k) => b.setAttribute('aria-current', k === i)); flipTo = 0; re(piece);
 }
 let flipTo = 0, spinTo = 0;
+// the words that change with the eye
+function dress(i) {
+  set = SETS[i]; cur = -1; spinTo = 0; $$('button', dots).forEach((b, k) => b.setAttribute('aria-label', set[k].name));
+  const p = set[0], n = (i + 1) % ANIMALS.length; $('.roof-about').textContent = `The ${p.name}. ${p.about}`; $('.roof .btn').dataset.open = p.id;
+  $('.roof-next').textContent = `Try the ${ANIMALS[n].name.toLowerCase()}'s eye`; $('.roof-next').onclick = () => enter(n);
+}
+function enter(i) { choose(i); go(0, true); $$('.eye')[i].focus({ preventScroll: true }); }
+dress(0);
 $('.piece-flip').onclick = () => { flipTo = flipTo ? 0 : 1; };
-$('.piece-open').onclick = () => open(FILM_PIECES[cur].id);
-function turnTo(i) { let d = i - film.frontNow; const n = FILM_PIECES.length; d = ((d % n) + n + n / 2 | 0) % n - (n / 2 | 0); spinTo = Math.round(spinTo) + d; }
+$('.piece-open').onclick = () => open(set[cur].id);
+function turnTo(i) { let d = i - film.frontNow; const n = set.length; d = ((d % n) + n + n / 2 | 0) % n - (n / 2 | 0); spinTo = Math.round(spinTo) + d; }
 // drag sideways to turn the ring
 { let id = null, x0 = 0, s0 = 0, moved = false; stage.addEventListener('pointerdown', e => { if (!inRing || e.target.closest('button')) return; id = e.pointerId; x0 = e.clientX; s0 = spinTo; moved = false; });
   addEventListener('pointermove', e => { if (film && e.pointerType !== 'touch') film.mouse = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; if (e.pointerId !== id) return; const d = x0 - e.clientX; if (Math.abs(d) > 8) moved = true; spinTo = s0 + d / innerWidth * (small ? 2.4 : 3.2); });
-  const up = e => { if (e.pointerId !== id) return; id = null; spinTo = Math.round(spinTo); if (!moved && e.type === 'pointerup') { const f = e.clientX / innerWidth; if (f > .3 && f < .7) open(FILM_PIECES[cur].id); else turnTo((cur + (f < .5 ? -1 : 1) + FILM_PIECES.length) % FILM_PIECES.length); } };
+  const up = e => { if (e.pointerId !== id) return; id = null; spinTo = Math.round(spinTo); if (!moved && e.type === 'pointerup') { const f = e.clientX / innerWidth; if (f > .3 && f < .7) open(set[cur].id); else turnTo((cur + (f < .5 ? -1 : 1) + set.length) % set.length); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up); }
 let inRing = false, spin = 0, flip = 0, last = 0, lastY = 0; const nav = $('.nav'), arch = $('.archer'), amark = $('.archer .amark');
 const stars = $('.stars'), sx = stars.getContext('2d'); let dust = [];
@@ -80,7 +96,7 @@ function tick(ms) {
   if (Math.abs(y - lastY) > 4) { nav.classList.toggle('up', y > lastY && y > innerHeight * .5); lastY = y; }
   if (y < filmEl.offsetHeight && film?.ok) {
     spin += (spinTo - spin) * (1 - Math.exp(-dt * 7)); flip += (flipTo - flip) * (1 - Math.exp(-dt * 6)); film.spin = spin; film.flip = flip;
-    if (p > AT.last && spinTo % FILM_PIECES.length) spinTo = 0;
+    if (p > AT.last && spinTo % set.length) spinTo = 0;
     film.frame(p, dt, t);
     const h = 1 - smooth(span(p, .012, .075)); hero.style.setProperty('--k', (1 - h).toFixed(3)); show(hero, h);
     show($('.cap-a'), hump(p, .09, .125, .17, .20)); show($('.cap-b'), hump(p, .225, .255, .285, .315));
@@ -91,7 +107,7 @@ function tick(ms) {
 }
 
 /* ---------- parallax and small transitions ---------- */
-$$('.pride h2,.archer h2,.more h2').forEach(n => n.classList.add('rise')); $$('.shop-top p,.more-top p,.archer-copy>p,.sign,.foot-row').forEach(n => n.classList.add('fade'));
+$$('.pride h2,.archer h2,.more h2,.group h3').forEach(n => n.classList.add('rise')); $$('.shop-top p,.more-top p,.archer-copy>p,.sign,.foot-row').forEach(n => n.classList.add('fade'));
 // checked by position, because a fully clipped element never counts as visible to an IntersectionObserver
 let hidden = $$('.rise,.fade,.tile'); hidden.forEach(n => { if (n.matches('.tile')) n.style.transitionDelay = `${[...n.parentNode.children].indexOf(n) % 4 * 70}ms`; });
 function reveal() { if (hidden.length) hidden = hidden.filter(n => { const r = n.getBoundingClientRect(); if (r.top > innerHeight * .93) return true; n.classList.add('in'); return false; }); }
@@ -100,17 +116,16 @@ const near = new IntersectionObserver(l => l.forEach(e => par.forEach(p => { if 
 function parallax() { for (const p of par) if (p.on) { const r = p.box.getBoundingClientRect(); p.n.style.setProperty('--y', `${(((r.top + r.height / 2) / innerHeight - .5) * 2 * p.k).toFixed(1)}px`); } }
 
 /* ---------- product view ---------- */
-const pv = $('.pv'); let sel = { size: null, tint: 0 };
+const pv = $('.pv'); let sel = { size: null };
 const openNow = d => { d.showModal(); lenis?.stop(); body.classList.add('locked'); };
 const closed = () => { if (!$('dialog[open]')) { lenis?.start(); body.classList.remove('locked'); } };
 function open(id, keep) {
-  const p = byId(id); if (!p) return; const was = sel.size; sel = { id, size: null, tint: 0 };
+  const p = byId(id); if (!p) return; const was = sel.size; sel = { id, size: null };
   pv.style.setProperty('--f', p.field); pv.classList.toggle('dark', dark(p.field)); $('#pv-name').textContent = p.name; $('.pv-price').textContent = money(p.price) + (PREORDER ? ', pre-order' : ''); $('.pv-about').textContent = p.about; $('.pv-note').textContent = '';
   const cs = $('.pv-colours div'), sz = $('.pv-sizes div'); cs.replaceChildren(); sz.replaceChildren();
-  const bombers = ANIMAL_PIECES;
-  (!bombers.includes(p) && p.colour ? [[p.colour, null, { White: '#e9e7e2', Black: '#1a1a1b', Charcoal: '#3a3a3b' }[p.colour]]] : bombers.includes(p) ? bombers.map(b => [b.colour, null, { leopard: '#434b30', lion: '#641d23', crane: '#b4d0df' }[b.id], b.id]) : TINTS[p.kind]).forEach(([n, , c, to], i) => {
-    const b = el('button', 'sw'); b.type = 'button'; b.style.setProperty('--s', c); b.setAttribute('aria-label', n); const on = to ? to === id : i === 0; b.setAttribute('aria-pressed', on); if (on) $('.pv-colours b').textContent = n;
-    b.onclick = () => { if (to) { if (to !== sel.id) { open(to, true); $(`.sw[aria-label="${n}"]`).focus(); } } else { sel.tint = i; $$('.sw', cs).forEach(x => x.setAttribute('aria-pressed', x === b)); $('.pv-colours b').textContent = n; viewer?.show(p, p.colour ? null : TINTS[p.kind][i][1]); } }; cs.append(b);
+  (ANIMAL_PIECES.includes(p) ? ANIMAL_PIECES : [p, byId(p.same)].filter(Boolean)).forEach(q => {
+    const b = el('button', 'sw'), on = q === p; b.type = 'button'; b.style.setProperty('--s', q.sw); b.setAttribute('aria-label', q.colour); b.setAttribute('aria-pressed', on); if (on) $('.pv-colours b').textContent = q.colour;
+    b.onclick = () => { if (!on) { open(q.id, true); $(`.sw[aria-label="${q.colour}"]`).focus(); } }; cs.append(b);
   });
   const pick = (s, b) => { sel.size = s; $$('.sz', sz).forEach(x => x.setAttribute('aria-pressed', x === b)); $('.pv-sizes b').textContent = s; $('.pv-note').textContent = ''; };
   $('.pv-sizes b').textContent = 'pick one';
@@ -118,26 +133,25 @@ function open(id, keep) {
   if (!pv.open) { openNow(pv); pv.tabIndex = -1; pv.focus({ preventScroll: true }); }
   if (location.hash !== `#/${id}`) history.replaceState(null, '', `#/${id}`);
   if (!viewer) try { viewer = new Viewer($('.pv-gl'), still, small); viewer.touched = () => $('.pv-hint').classList.add('off'); } catch { $('.pv-hint').textContent = ''; }
-  viewer?.show(p, null);
+  viewer?.show(p);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); });
 $('.pv-x').onclick = () => pv.close(); pv.addEventListener('close', () => { history.replaceState(null, '', location.pathname + location.search); closed(); });
 
 /* ---------- bag ---------- */
 const bagD = $('.bag'), KEY = 'ganza-bag'; let bag = [];
-try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) bag = v.filter(x => x && byId(x.id) && SIZES[byId(x.id).kind].includes(x.size) && Number.isInteger(x.n) && x.n > 0 && x.n < 100).map(({ id, size, n, tint }) => ({ id, size, n, tint: TINTS[byId(id).kind]?.[tint] ? tint : 0 })); } catch { /* start empty */ }
-const colour = x => byId(x.id).colour || TINTS[byId(x.id).kind][x.tint][0];
+try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) bag = v.filter(x => x && byId(x.id) && SIZES[byId(x.id).kind].includes(x.size) && Number.isInteger(x.n) && x.n > 0 && x.n < 100).map(({ id, size, n }) => ({ id, size, n })); } catch { /* start empty */ }
 function drawBag() {
   try { localStorage.setItem(KEY, JSON.stringify(bag)); } catch { /* private mode */ }
   const n = bag.reduce((a, x) => a + x.n, 0); $('.bag-btn b').textContent = n; $('.bag-btn').setAttribute('aria-label', `Bag, ${n} ${n === 1 ? 'piece' : 'pieces'}`);
   const l = $('.bag-list'); l.replaceChildren(); $('.bag-total b').textContent = money(bag.reduce((a, x) => a + x.n * byId(x.id).price, 0)); $('.bag-pay').disabled = !n; $('.bag-note').textContent = '';
   if (!n) l.append(el('li', 'bag-empty', 'Nothing in here yet. The archer is waiting.'));
-  bag.forEach((x, i) => { const p = byId(x.id), li = el('li', '', `<img src="img/g-${p.hero}-m.webp" alt="" width="84" height="84"><div><b>${p.name}</b><small>${colour(x)}, ${x.size}</small><div class="qty"><button type="button" aria-label="One less">−</button><i>${x.n}</i><button type="button" aria-label="One more">+</button></div></div><strong>${money(p.price * x.n)}</strong>`);
+  bag.forEach((x, i) => { const p = byId(x.id), li = el('li', '', `<img src="img/g-${p.hero}-m.webp" alt="" width="84" height="84"><div><b>${p.name}</b><small>${byId(x.id).colour}, ${x.size}</small><div class="qty"><button type="button" aria-label="One less">−</button><i>${x.n}</i><button type="button" aria-label="One more">+</button></div></div><strong>${money(p.price * x.n)}</strong>`);
     const [a, b] = $$('button', li); a.onclick = () => { if (--x.n < 1) bag.splice(i, 1); drawBag(); $('.bag-x').focus(); }; b.onclick = () => { x.n = Math.min(99, x.n + 1); drawBag(); $$('.qty', l)[i].lastElementChild.focus(); }; l.append(li); });
 }
 $('.pv-add').onclick = () => {
   const p = byId(sel.id), note = $('.pv-note'); if (!sel.size) { note.textContent = 'Pick a size first.'; $('.sz').focus(); return; }
-  const t = p.kind === 'bomber' ? 0 : sel.tint, same = bag.find(x => x.id === p.id && x.size === sel.size && x.tint === t); if (same) same.n = Math.min(99, same.n + 1); else bag.push({ id: p.id, size: sel.size, tint: t, n: 1 });
+  const same = bag.find(x => x.id === p.id && x.size === sel.size); if (same) same.n = Math.min(99, same.n + 1); else bag.push({ id: p.id, size: sel.size, n: 1 });
   drawBag(); re($('.bag-btn'), 'pop'); pv.close(); openNow(bagD);
 };
 $('.bag-btn').onclick = () => openNow(bagD); $('.bag-x').onclick = () => bagD.close(); bagD.addEventListener('close', closed); bagD.addEventListener('click', e => { if (e.target === bagD) bagD.close(); });
@@ -145,7 +159,7 @@ $('.bag-btn').onclick = () => openNow(bagD); $('.bag-x').onclick = () => bagD.cl
 $('.bag-end').onsubmit = e => {
   e.preventDefault(); const f = e.target, name = f.elements.name, area = f.elements.area, miss = [name, area].find(i => !i.value.trim());
   [name, area].forEach(i => i.setAttribute('aria-invalid', !i.value.trim())); if (miss) { $('.bag-note').textContent = miss === name ? 'Add your name so we know who to answer.' : 'Add your area so we can plan delivery.'; miss.focus(); return; }
-  const lines = bag.map(x => `${x.n} x ${byId(x.id).name}, ${colour(x)}, size ${x.size}: ${money(byId(x.id).price * x.n)}`);
+  const lines = bag.map(x => `${x.n} x ${byId(x.id).name}, ${byId(x.id).colour}, size ${x.size}: ${money(byId(x.id).price * x.n)}`);
   const text = [`Hello GANZA, I would like to ${PREORDER ? 'pre-order' : 'order'}:`, '', ...lines, '', `Total: ${money(bag.reduce((a, x) => a + x.n * byId(x.id).price, 0))}`, `Name: ${name.value.trim()}`, `Area: ${area.value.trim()}`, '', 'I will pay with MoMo once you confirm.'].join('\n');
   $('.bag-note').textContent = 'WhatsApp is opening with your order written out. Press send there, and pay with MoMo only after we confirm.';
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
@@ -159,7 +173,7 @@ addEventListener('keydown', e => {
   if ((e.key === 'f' || e.key === 'F' || e.key === 'F4') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) {
     e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else (document.documentElement.requestFullscreen?.() || Promise.reject()).catch(() => document.documentElement.classList.toggle('full'));
   } else if (e.key === 'Escape') document.documentElement.classList.remove('full');
-  else if (inRing && !$('dialog[open]') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) turnTo((cur + (e.key === 'ArrowRight' ? 1 : -1) + FILM_PIECES.length) % FILM_PIECES.length);
+  else if (inRing && !$('dialog[open]') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) turnTo((cur + (e.key === 'ArrowRight' ? 1 : -1) + set.length) % set.length);
 });
 
 /* ---------- start ---------- */

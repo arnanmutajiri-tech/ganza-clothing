@@ -14,12 +14,12 @@ export class Viewer {
     const up = e => { if (e.pointerId === id) { id = null; this.held = false; } }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); this.goal = (this.goal ?? this.a) + k * Math.PI / 6; this.touched?.(); } });
   }
-  async show(p, tint) {
+  async show(p) {
     if (!this.items.has(p.id)) { const g = new Garment(p, this.small, 128); this.items.set(p.id, g); this.scene.add(g.obj); g.obj.visible = false; }
     const g = this.items.get(p.id); this.want = p.id; await g.ready; if (this.want !== p.id) return;
     if (this.cur && this.cur !== g) this.cur.obj.visible = false;
     if (this.cur !== g) { this.grow = 0; this.a = this.still ? 0 : -1.1; this.goal = 0; this.v = 0; }
-    this.cur = g; g.set(1, 1); g.tint(tint);
+    this.cur = g; g.set(1, 1);
   }
   frame(dt, t) {
     const c = this.c, w = c.clientWidth, h = c.clientHeight; if (!w || !this.cur) return;
