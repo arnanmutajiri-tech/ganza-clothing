@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { ANIMALS, PRODUCTS, TINTS, SIZES, FACTS, ARCHER, byId, money } from './data.js';
+import { ANIMALS, FILM_PIECES, COLLECTION, ANIMAL_PIECES, TINTS, SIZES, FACTS, PREORDER, WHATSAPP, byId, money } from './data.js';
 import { Film, AT, span, smooth, clamp } from './film.js';
 import { Viewer } from './viewer.js';
 
@@ -17,12 +17,11 @@ const tile = p => {
   const second = p.art || (p.other && `g-${p.other}-m`), b = el('button', `tile${second ? ' two' : ''}${dark(p.field) ? ' dark' : ''}${p.colour === 'White' ? ' lite' : ''}`, `<i class="in3" data-par="${small ? 14 : 26}"><img src="img/g-${p.hero}-m.webp" alt="" loading="lazy" width="720" height="720">${second ? `<img${p.art ? ' class="art"' : ''} src="img/${second}.webp" alt="" loading="lazy" width="900" height="900">` : ''}</i><b>${p.name}</b><span>${money(p.price)}</span>`);
   b.type = 'button'; b.dataset.open = p.id; b.style.setProperty('--f', p.field); return b;
 };
-$('.grid').append(...['gorilla', 'leopard', 'lion', 'crane', 'cap', 'tee', 'hoodie'].map(id => tile(byId(id))));
-if (!small) $$('.grid .tile:first-child img').forEach(i => { i.src = i.src.replace('-m.webp', '.webp'); });
-$('.wall').append(...ARCHER.map(tile));
+$('.wall').append(...COLLECTION.map(tile)); $('.trio').append(...ANIMAL_PIECES.map(tile));
+if (!small) $$('.wall .tile:nth-child(-n+2) img:not(.art)').forEach(i => { i.src = i.src.replace('-m.webp', '.webp'); });
 const panels = $('.panels');
 Object.entries(FACTS).forEach(([id, f], i) => {
-  const d = el('article', `panel${i ? '' : ' on'}`, `<img src="img/${id}${small ? '-m' : ''}.webp" alt="${f.en}" loading="lazy" width="2048" height="1152"><div class="panel-t"><div class="panel-n"><h3>${f.h}</h3><p>${f.en}</p></div><div class="panel-f"><p>${f.t}</p><a href="${f.src}" target="_blank" rel="noopener">Source: ${f.by}</a></div></div>`);
+  const d = el('article', `panel${i ? '' : ' on'}`, `<img src="img/${id}${small ? '-m' : ''}.webp" alt="${f.h}" loading="lazy" width="2048" height="1152"><div class="panel-t"><div class="panel-n"><h3>${f.h}</h3><p>${f.rw}</p></div><div class="panel-f"><p>${f.t}</p><a href="${f.src}" target="_blank" rel="noopener">Source: ${f.by}</a></div></div>`);
   d.style.setProperty('--x', f.x); d.tabIndex = 0; const on = () => $$('.panel').forEach(x => x.classList.toggle('on', x === d));
   d.addEventListener('pointerenter', on); d.addEventListener('focusin', on); d.addEventListener('click', on); panels.append(d);
 });
@@ -42,24 +41,24 @@ const who = $('.hero-who'), hero = $('.hero');
 const re = (n, c = 'swap') => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
 function choose(i) {
   const a = ANIMALS[i]; body.dataset.animal = a.id; $$('.eye').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  $('.hero-rw').textContent = a.rw; $('.hero-en').textContent = a.name; $('.hero-line').textContent = a.line; re(who); film?.choose(i);
+  $('.hero-name').textContent = a.name; $('.hero-line').textContent = a.line; re(who); film?.choose(i);
 }
 const show = (n, o) => { n.style.setProperty('--o', o.toFixed(3)); n.classList.toggle('on', o > .01); };
 const hump = (p, a, b, c, d) => smooth(span(p, a, b)) * (1 - smooth(span(p, c, d)));
 const piece = $('.piece'), dots = $('.piece-dots'); let cur = -1;
-PRODUCTS.forEach((p, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', p.name); b.onclick = () => turnTo(i); dots.append(b); });
+FILM_PIECES.forEach((p, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', p.name); b.onclick = () => turnTo(i); dots.append(b); });
 function setPiece(i) {
-  if (i === cur) return; cur = i; const p = PRODUCTS[i]; $('h2', piece).textContent = p.name; $('.piece-kind').textContent = p.colour ? `Satin bomber, ${p.colour.toLowerCase()}` : { tee: 'Heavy cotton', hoodie: 'Brushed cotton', cap: 'Washed cotton' }[p.kind];
+  if (i === cur) return; cur = i; const p = FILM_PIECES[i]; $('h2', piece).textContent = p.name; $('.piece-kind').textContent = `${{ bomber: 'Satin', tee: 'Heavy cotton', hoodie: 'Brushed cotton', cap: 'Washed cotton' }[p.kind]}, ${(p.colour || 'Black').toLowerCase()}`;
   $('.piece-price').textContent = money(p.price); $('.piece-flip').hidden = !p.other; $$('button', dots).forEach((b, k) => b.setAttribute('aria-current', k === i)); flipTo = 0; re(piece);
 }
 let flipTo = 0, spinTo = 0;
 $('.piece-flip').onclick = () => { flipTo = flipTo ? 0 : 1; };
-$('.piece-open').onclick = () => open(PRODUCTS[cur].id);
-function turnTo(i) { let d = i - film.frontNow; const n = PRODUCTS.length; d = ((d % n) + n + n / 2 | 0) % n - (n / 2 | 0); spinTo = Math.round(spinTo) + d; }
+$('.piece-open').onclick = () => open(FILM_PIECES[cur].id);
+function turnTo(i) { let d = i - film.frontNow; const n = FILM_PIECES.length; d = ((d % n) + n + n / 2 | 0) % n - (n / 2 | 0); spinTo = Math.round(spinTo) + d; }
 // drag sideways to turn the ring
 { let id = null, x0 = 0, s0 = 0, moved = false; stage.addEventListener('pointerdown', e => { if (!inRing || e.target.closest('button')) return; id = e.pointerId; x0 = e.clientX; s0 = spinTo; moved = false; });
   addEventListener('pointermove', e => { if (film && e.pointerType !== 'touch') film.mouse = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; if (e.pointerId !== id) return; const d = x0 - e.clientX; if (Math.abs(d) > 8) moved = true; spinTo = s0 + d / innerWidth * (small ? 2.4 : 3.2); });
-  const up = e => { if (e.pointerId !== id) return; id = null; spinTo = Math.round(spinTo); if (!moved && e.type === 'pointerup') { const f = e.clientX / innerWidth; if (f > .3 && f < .7) open(PRODUCTS[cur].id); else turnTo((cur + (f < .5 ? -1 : 1) + PRODUCTS.length) % PRODUCTS.length); } };
+  const up = e => { if (e.pointerId !== id) return; id = null; spinTo = Math.round(spinTo); if (!moved && e.type === 'pointerup') { const f = e.clientX / innerWidth; if (f > .3 && f < .7) open(FILM_PIECES[cur].id); else turnTo((cur + (f < .5 ? -1 : 1) + FILM_PIECES.length) % FILM_PIECES.length); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up); }
 let inRing = false, spin = 0, flip = 0, last = 0, lastY = 0; const nav = $('.nav'), arch = $('.archer'), amark = $('.archer .amark');
 const stars = $('.stars'), sx = stars.getContext('2d'); let dust = [];
@@ -81,7 +80,7 @@ function tick(ms) {
   if (Math.abs(y - lastY) > 4) { nav.classList.toggle('up', y > lastY && y > innerHeight * .5); lastY = y; }
   if (y < filmEl.offsetHeight && film?.ok) {
     spin += (spinTo - spin) * (1 - Math.exp(-dt * 7)); flip += (flipTo - flip) * (1 - Math.exp(-dt * 6)); film.spin = spin; film.flip = flip;
-    if (p > AT.last && spinTo % PRODUCTS.length) spinTo = 0;
+    if (p > AT.last && spinTo % FILM_PIECES.length) spinTo = 0;
     film.frame(p, dt, t);
     const h = 1 - smooth(span(p, .012, .075)); hero.style.setProperty('--k', (1 - h).toFixed(3)); show(hero, h);
     show($('.cap-a'), hump(p, .09, .125, .17, .20)); show($('.cap-b'), hump(p, .225, .255, .285, .315));
@@ -92,7 +91,7 @@ function tick(ms) {
 }
 
 /* ---------- parallax and small transitions ---------- */
-$$('.shop h2,.pride h2,.archer h2').forEach(n => n.classList.add('rise')); $$('.shop-top p,.archer-copy>p,.sign,.foot-row').forEach(n => n.classList.add('fade'));
+$$('.pride h2,.archer h2,.more h2').forEach(n => n.classList.add('rise')); $$('.shop-top p,.more-top p,.archer-copy>p,.sign,.foot-row').forEach(n => n.classList.add('fade'));
 // checked by position, because a fully clipped element never counts as visible to an IntersectionObserver
 let hidden = $$('.rise,.fade,.tile'); hidden.forEach(n => { if (n.matches('.tile')) n.style.transitionDelay = `${[...n.parentNode.children].indexOf(n) % 4 * 70}ms`; });
 function reveal() { if (hidden.length) hidden = hidden.filter(n => { const r = n.getBoundingClientRect(); if (r.top > innerHeight * .93) return true; n.classList.add('in'); return false; }); }
@@ -106,10 +105,10 @@ const openNow = d => { d.showModal(); lenis?.stop(); body.classList.add('locked'
 const closed = () => { if (!$('dialog[open]')) { lenis?.start(); body.classList.remove('locked'); } };
 function open(id, keep) {
   const p = byId(id); if (!p) return; const was = sel.size; sel = { id, size: null, tint: 0 };
-  pv.style.setProperty('--f', p.field); pv.classList.toggle('dark', dark(p.field)); $('#pv-name').textContent = p.name; $('.pv-price').textContent = money(p.price); $('.pv-about').textContent = p.about; $('.pv-note').textContent = '';
+  pv.style.setProperty('--f', p.field); pv.classList.toggle('dark', dark(p.field)); $('#pv-name').textContent = p.name; $('.pv-price').textContent = money(p.price) + (PREORDER ? ', pre-order' : ''); $('.pv-about').textContent = p.about; $('.pv-note').textContent = '';
   const cs = $('.pv-colours div'), sz = $('.pv-sizes div'); cs.replaceChildren(); sz.replaceChildren();
-  const bombers = PRODUCTS.filter(x => x.kind === 'bomber');
-  (p.kind !== 'bomber' && p.colour ? [[p.colour, null, { White: '#e9e7e2', Black: '#1a1a1b', Charcoal: '#3a3a3b' }[p.colour]]] : p.kind === 'bomber' ? bombers.map(b => [b.colour, null, { gorilla: '#17171a', leopard: '#434b30', lion: '#641d23', crane: '#b4d0df' }[b.id], b.id]) : TINTS[p.kind]).forEach(([n, , c, to], i) => {
+  const bombers = ANIMAL_PIECES;
+  (!bombers.includes(p) && p.colour ? [[p.colour, null, { White: '#e9e7e2', Black: '#1a1a1b', Charcoal: '#3a3a3b' }[p.colour]]] : bombers.includes(p) ? bombers.map(b => [b.colour, null, { leopard: '#434b30', lion: '#641d23', crane: '#b4d0df' }[b.id], b.id]) : TINTS[p.kind]).forEach(([n, , c, to], i) => {
     const b = el('button', 'sw'); b.type = 'button'; b.style.setProperty('--s', c); b.setAttribute('aria-label', n); const on = to ? to === id : i === 0; b.setAttribute('aria-pressed', on); if (on) $('.pv-colours b').textContent = n;
     b.onclick = () => { if (to) { if (to !== sel.id) { open(to, true); $(`.sw[aria-label="${n}"]`).focus(); } } else { sel.tint = i; $$('.sw', cs).forEach(x => x.setAttribute('aria-pressed', x === b)); $('.pv-colours b').textContent = n; viewer?.show(p, p.colour ? null : TINTS[p.kind][i][1]); } }; cs.append(b);
   });
@@ -132,7 +131,7 @@ function drawBag() {
   try { localStorage.setItem(KEY, JSON.stringify(bag)); } catch { /* private mode */ }
   const n = bag.reduce((a, x) => a + x.n, 0); $('.bag-btn b').textContent = n; $('.bag-btn').setAttribute('aria-label', `Bag, ${n} ${n === 1 ? 'piece' : 'pieces'}`);
   const l = $('.bag-list'); l.replaceChildren(); $('.bag-total b').textContent = money(bag.reduce((a, x) => a + x.n * byId(x.id).price, 0)); $('.bag-pay').disabled = !n; $('.bag-note').textContent = '';
-  if (!n) l.append(el('li', 'bag-empty', 'Nothing in here yet. The silverback is waiting.'));
+  if (!n) l.append(el('li', 'bag-empty', 'Nothing in here yet. The archer is waiting.'));
   bag.forEach((x, i) => { const p = byId(x.id), li = el('li', '', `<img src="img/g-${p.hero}-m.webp" alt="" width="84" height="84"><div><b>${p.name}</b><small>${colour(x)}, ${x.size}</small><div class="qty"><button type="button" aria-label="One less">−</button><i>${x.n}</i><button type="button" aria-label="One more">+</button></div></div><strong>${money(p.price * x.n)}</strong>`);
     const [a, b] = $$('button', li); a.onclick = () => { if (--x.n < 1) bag.splice(i, 1); drawBag(); $('.bag-x').focus(); }; b.onclick = () => { x.n = Math.min(99, x.n + 1); drawBag(); $$('.qty', l)[i].lastElementChild.focus(); }; l.append(li); });
 }
@@ -142,7 +141,17 @@ $('.pv-add').onclick = () => {
   drawBag(); re($('.bag-btn'), 'pop'); pv.close(); openNow(bagD);
 };
 $('.bag-btn').onclick = () => openNow(bagD); $('.bag-x').onclick = () => bagD.close(); bagD.addEventListener('close', closed); bagD.addEventListener('click', e => { if (e.target === bagD) bagD.close(); });
-$('.bag-pay').onclick = () => { $('.bag-note').textContent = 'This is where it stops. GANZA is a concept shop, so nothing was charged or sent.'; };
+// the order is written out as a WhatsApp message; nothing is sent until the buyer presses send there
+$('.bag-end').onsubmit = e => {
+  e.preventDefault(); const f = e.target, name = f.elements.name, area = f.elements.area, miss = [name, area].find(i => !i.value.trim());
+  [name, area].forEach(i => i.setAttribute('aria-invalid', !i.value.trim())); if (miss) { $('.bag-note').textContent = miss === name ? 'Add your name so we know who to answer.' : 'Add your area so we can plan delivery.'; miss.focus(); return; }
+  const lines = bag.map(x => `${x.n} x ${byId(x.id).name}, ${colour(x)}, size ${x.size}: ${money(byId(x.id).price * x.n)}`);
+  const text = [`Hello GANZA, I would like to ${PREORDER ? 'pre-order' : 'order'}:`, '', ...lines, '', `Total: ${money(bag.reduce((a, x) => a + x.n * byId(x.id).price, 0))}`, `Name: ${name.value.trim()}`, `Area: ${area.value.trim()}`, '', 'I will pay with MoMo once you confirm.'].join('\n');
+  $('.bag-note').textContent = 'WhatsApp is opening with your order written out. Press send there, and pay with MoMo only after we confirm.';
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+};
+$('.foot .wa').href = `https://wa.me/${WHATSAPP}`;
+if (PREORDER) { $('.pv-add').textContent = 'Pre-order this'; $('.bag-pay').textContent = 'Pre-order on WhatsApp'; }
 drawBag();
 
 /* ---------- F: full view ---------- */
@@ -150,7 +159,7 @@ addEventListener('keydown', e => {
   if ((e.key === 'f' || e.key === 'F' || e.key === 'F4') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) {
     e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else (document.documentElement.requestFullscreen?.() || Promise.reject()).catch(() => document.documentElement.classList.toggle('full'));
   } else if (e.key === 'Escape') document.documentElement.classList.remove('full');
-  else if (inRing && !$('dialog[open]') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) turnTo((cur + (e.key === 'ArrowRight' ? 1 : -1) + PRODUCTS.length) % PRODUCTS.length);
+  else if (inRing && !$('dialog[open]') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) turnTo((cur + (e.key === 'ArrowRight' ? 1 : -1) + FILM_PIECES.length) % FILM_PIECES.length);
 });
 
 /* ---------- start ---------- */

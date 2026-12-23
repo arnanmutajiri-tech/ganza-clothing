@@ -27,7 +27,7 @@ if sys.argv[1]=='scenes':
     for k,n in N.items():
         e=eye(k)
         sv(e,n+'-eye',84); e.crop((1024-420,576-420,1024+420,576+420)).resize((240,240),3).save(f'{O}{n}-chip.webp',quality=85)
-    for k,n in [('G4','ring'),('G5','rail'),('G6','rooftop')]: sv(Image.open(f'src/{k}.png').convert('RGB'),n,86,((2560,''),(1400,'-m')))
+    for k,n in [('G4','ring'),('G5','rail'),('G6','rooftop')]: sv(Image.open(f'cut/r_{k}.png').convert('RGB'),n,86,((2560,''),(1400,'-m')))
     sv(Image.open('cut/G6.png').convert('L').convert('RGB'),'rooftop-matte',80,((1024,''),))
     for f,n in(('slash-light','slash'),('head-light','head')):
         i=Image.open(f'cut/{f}.png');i.thumbnail((1500,1500));i.save(f'{O}{n}.webp',quality=88,method=6);i.thumbnail((700,700));i.save(f'{O}{n}-m.webp',quality=88,method=6)
@@ -37,7 +37,7 @@ if sys.argv[1]=='scenes':
     sys.exit()
 import sys
 P=lambda n:(f'cut/p_{n}',f'cut/pm_{n}')
-G={'gorilla-back':('src/G3','cut/G3'),'leopard-back':('src/L1','cut/L1'),'lion-back':('src/N1','cut/N1'),'crane-back':('src/C1','cut/C1'),'cap':('src/K1','cut/K1'),
+G={'gorilla-back':('cut/r_G3','cut/G3'),'leopard-back':('src/L1','cut/L1'),'lion-back':('src/N1','cut/N1'),'crane-back':('src/C1','cut/C1'),'cap':('cut/r_K1','cut/K1'),
  **{n:P(n) for n in ['gorilla-front','leopard-front','lion-front','crane-front','tee','hoodie','hoodie-front',*[f's{k}' for k in range(1,13)]]},
  **{n:P('plain-'+n) for n in ['back','front','wback','wfront']}}
 if len(sys.argv)>1: a,b=map(int,sys.argv[1].split('/'));G=dict(list(G.items())[a::b])
@@ -48,7 +48,7 @@ for n,(a,m) in G.items():
     idx=nd.distance_transform_edt(~core,return_distances=False,return_indices=True)
     c=c[idx[0],idx[1]]
     im=Image.fromarray(np.dstack([c,M]))
-    for w,s in ((1400,''),(720,'-m')): im.resize((w,w),3).save(f'{O}g-{n}{s}.webp',quality=86,method=5,exact=True)
+    for w,s in ((1400,''),(1000,'-m')): im.resize((w,w),3).save(f'{O}g-{n}{s}.webp',quality=86,method=5,exact=True)
     s=np.asarray(Image.fromarray(M).resize((512,512)))>128
     d=nd.distance_transform_edt(s)/512;D=.13;t=np.clip(d/D,0,1);h=np.sqrt(np.clip(1-(1-t)**2,0,1));h=nd.gaussian_filter(h,5)*s
     Image.fromarray((h*255).astype(np.uint8)).resize((256,256)).save(f'{O}d-{n}.png')

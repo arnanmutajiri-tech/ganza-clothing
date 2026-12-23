@@ -5,7 +5,7 @@ const loader = new THREE.TextureLoader();
 const cache = new Map();
 export function tex(url) {
   if (!cache.has(url)) cache.set(url, new Promise((ok, no) => loader.load(url, t => {
-    t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(t);
+    t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; ok(t);
   }, undefined, no)));
   return cache.get(url);
 }
@@ -23,7 +23,7 @@ void main(){
 const fs = `
 uniform sampler2D tMap; uniform float uAlpha, uShade, uTinted, uSide; uniform vec3 uTint, uRim; varying vec2 vUv; varying vec3 vN;
 void main(){
-  vec4 c = texture2D(tMap,vUv); if(c.a<.5) discard;
+  vec4 c = texture2D(tMap,vUv); float edge = clamp((c.a-.5)/max(fwidth(c.a),.02)+.5,0.,1.); if(edge<.02) discard;
   float l = dot(c.rgb,vec3(.3,.59,.11)), sat = max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
   float cloth = (1.-smoothstep(.27,.42,l))*(1.-smoothstep(.12,.25,sat));
   c.rgb = mix(c.rgb, uTint*(.16+2.6*l), cloth*uTinted);
@@ -31,7 +31,7 @@ void main(){
   float k = .70+.38*max(0.,dot(n,normalize(vec3(-.25,.35,.9))));
   float rim = pow(1.-abs(n.z),3.);
   c.rgb = c.rgb*mix(1.,k,.9)*uShade + uRim*rim*.22*uShade;
-  gl_FragColor = vec4(c.rgb, smoothstep(.5,.85,c.a)*uAlpha);
+  gl_FragColor = vec4(c.rgb, edge*uAlpha);
 }`;
 export class Garment {
   constructor(p, small, seg = 96) {

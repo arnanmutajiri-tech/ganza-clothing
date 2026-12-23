@@ -15,7 +15,7 @@ def fill(a,mask,mt,gy=(.70,.86),gx=(.36,.64)):   # remove the existing print: sm
     f=acc/k[...,None];f=np.stack([nd.zoom(f[...,c],8,order=1) for c in range(3)],-1)
     e=nd.gaussian_filter(m.astype(np.float32),5)[...,None]
     grain=a-np.stack([nd.gaussian_filter(a[...,c],3) for c in range(3)],-1)
-    src=grain[int(S*gy[0]):int(S*gy[1]),int(S*gx[0]):int(S*gx[1])];gr=np.tile(np.vstack([np.hstack([src,src[:,::-1]]),np.hstack([src[::-1],src[::-1,::-1]])]),(18,5,1))[:S,:S]
+    src=grain[int(S*gy[0]):int(S*gy[1]),int(S*gx[0]):int(S*gx[1])];gr=np.tile(np.vstack([np.hstack([src,src[:,::-1]]),np.hstack([src[::-1],src[::-1,::-1]])]),(40,9,1))[:S,:S]
     return a*(1-e)+(f+gr)*e
 def region(x0,y0,x1,y1):
     m=np.zeros((S,S),bool);m[int(y0*S):int(y1*S),int(x0*S):int(x1*S)]=True;return m

@@ -1,6 +1,6 @@
 // The scroll film: portrait > eye > ring of clothes > the pieces > the rail > the rooftop.
 import * as THREE from 'three';
-import { ANIMALS, PRODUCTS, CLIPS } from './data.js';
+import { ANIMALS, FILM_PIECES, CLIPS } from './data.js';
 import { Garment, tex } from './garment.js';
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -10,7 +10,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // Where each part of the film sits, 0..1 along the scroll.
 export const AT = { zoom: 0, ring: 0.27, through: 0.42, pieces: 0.50, last: 0.76, rail: 0.795, roof: 0.895 };
-const N = PRODUCTS.length, STEP = Math.PI * 2 / N, RAD = 1.55;
+const N = FILM_PIECES.length, STEP = Math.PI * 2 / N, RAD = 1.55;
 
 const frag = `
 precision highp float;
@@ -99,7 +99,7 @@ export class Film {
     this.small = small; this.still = still; this.s = small ? '-m' : '';
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false;
-    this.maxDpr = small ? 1.5 : 1.75;
+    this.maxDpr = small ? 2 : 1.75; this.minDpr = small ? 1.5 : 1;
     const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
     const U = {}; for (const k of ['tA', 'tAm', 'tAe', 'tB', 'tBm', 'tRing', 'tRail', 'tRoof']) U[k] = { value: blank };
     for (const k of ['uTime', 'uShiftY', 'uMix', 'uLogS', 'uFocus', 'uReveal', 'uSpeed', 'uDark', 'uGlowA', 'uRail', 'uRailZ', 'uRoof', 'uRoofZ']) U[k] = { value: 0 };
@@ -123,7 +123,7 @@ export class Film {
   async rest() {
     const s = this.s, set = (k, f) => tex(`img/${f}${s}.webp`).then(t => { this.u[k].value = t; });
     await set('tRing', 'ring');
-    this.pieces = PRODUCTS.map(p => { const g = new Garment(p, this.small, this.small ? 48 : 72); this.ring.add(g.obj); return g; });
+    this.pieces = FILM_PIECES.map(p => { const g = new Garment(p, this.small, this.small ? 48 : 72); this.ring.add(g.obj); return g; });
     await Promise.all([set('tRail', 'rail'), set('tRoof', 'rooftop'), ...this.pieces.map(g => g.ready)]);
     await Promise.all([1, 2, 3].map(i => this.portrait(i)));
     this.all = true;
@@ -148,8 +148,9 @@ export class Film {
     return [this.w / 2 + x * this.h, this.h / 2 + y * this.h];
   }
   frame(p, dt, time) {
-    // ease the resolution down on slower machines instead of dropping frames
-    if (this.ok) { this.slow = (this.slow || 0) * 0.97 + (dt > 0.024 ? 0.03 : 0); if (this.slow > 0.6 && this.maxDpr > 0.8) { this.maxDpr = Math.max(0.8, Math.min(this.maxDpr, devicePixelRatio) - 0.25); this.slow = 0; this.size(this.w, this.h); } }
+    // A slow machine gets a slightly smaller picture, never a blocky one. Loading does not count, and neither does
+    // a phone in low power mode, which is held at 30 frames a second however little there is to draw.
+    if (this.all) { this.slow = (this.slow || 0) * 0.97 + (dt > 0.042 ? 0.03 : 0); if (this.slow > 0.6 && this.maxDpr > this.minDpr) { this.maxDpr = Math.max(this.minDpr, Math.min(this.maxDpr, devicePixelRatio) - 0.25); this.slow = 0; this.size(this.w, this.h); } }
     const u = this.u; this.p = p;
     if (this.moving) { this.mt = p > 0.03 ? 1 : Math.min(1, this.mt + dt / 1.15); u.uMix.value = smooth(this.mt); if (this.mt >= 1) { this.setA(this.moving); this.moving = null; u.uMix.value = 0; } }
     const Re = u.uEyeA.value.z, L0 = Math.log(this.base);
@@ -172,7 +173,7 @@ export class Film {
     u.uGlowA.value = smooth(span(p, AT.pieces - 0.03, AT.pieces + 0.01)) * (1 - smooth(span(p, AT.rail, AT.rail + 0.05)));
     const t = turn * N, k = Math.floor(t), f = t - k, ease = k + smooth(smooth(clamp((f - 0.28) / 0.72))) ;
     this.turn = ease + this.spin; const front = this.frontNow = ((Math.round(this.turn) % N) + N) % N;
-    const target = p < AT.through ? ANIMALS[this.animal].glow : PRODUCTS[front].glow;
+    const target = p < AT.through ? ANIMALS[this.animal].glow : FILM_PIECES[front].glow;
     for (let i = 0; i < 3; i++) this.glow[i] = lerp(this.glow[i], target[i], this.still ? 1 : 0.07); u.uGlow.value.set(...this.glow);
     this.r.clear(); this.r.render(this.bg, this.cam0);
     if (inn > 0 && p < AT.rail + 0.06 && this.pieces.length) this.drawPieces(inn, p, time);
