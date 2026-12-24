@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs && node tools/offline/gensw.mjs site"
   },
   "dependencies": {
     "lenis": "1.3.32",
