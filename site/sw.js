@@ -4,7 +4,7 @@
      picture is downloaded again and an unchanged one never is.
    - Films, comics and other big files: saved once the visitor has opened them. */
 var NAME = 'arnan';
-var VERSION = '80ce66e913';
+var VERSION = '04d3119a4a';
 var CLEAN = true;
 var OLD = ['ag-core-', 'ag-comics-', 'f1-core-', 'f1-video-'];
 // path: [fingerprint, group]  c = pages, code, fonts  p = pictures  d = documents  x = big files
@@ -12,6 +12,10 @@ var FILES = {
 "css/style.css": ["a606cec580","c"],
 "fonts/archivo-latin-wdth-italic.woff2": ["d63de74ee5","c"],
 "fonts/archivo-latin-wdth-normal.woff2": ["e3a28eade2","c"],
+"img/app/apple-touch-icon.png": ["0a9d15b620","p"],
+"img/app/icon-192.png": ["0aa14df6e4","p"],
+"img/app/icon-512.png": ["7fe0a761d2","p"],
+"img/app/icon-maskable-512.png": ["44ac6b2e7c","p"],
 "img/art-1.webp": ["8e518df440","p"],
 "img/art-10.webp": ["83a20877c5","p"],
 "img/art-11.webp": ["3dd2affb23","p"],
@@ -236,9 +240,10 @@ var FILES = {
 "img/share.jpg": ["57b783581c","p"],
 "img/slash-m.webp": ["f825012a89","p"],
 "img/slash.webp": ["0c2c4a2bb6","p"],
-"index.html": ["9cddd18f18","c"],
+"index.html": ["d9acf07570","c"],
 "js/app.js": ["3b3bad860e","c"],
-"js/pwa.js": ["64fbb67f6d","c"]
+"js/pwa.js": ["64fbb67f6d","c"],
+"manifest.webmanifest": ["534b005b4f","c"]
 };
 
 var STORE = NAME + '-offline';
