@@ -83,18 +83,26 @@ function drawStars(t, r) {
   for (const s of dust) { const y = ((s.y * h - k * s.z * h * .12) % h + h) % h; sx.globalAlpha = (still ? .7 : .45 + .4 * Math.sin(t * s.f + s.x * 60)) * s.z; sx.fillStyle = s.c; sx.beginPath(); sx.arc(s.x * w, y, s.z * 1.5 * (w / innerWidth), 0, 7); sx.fill(); }
   sx.globalAlpha = 1;
 }
+// Phones can report a wrong screen size while a page opens and never announce the right one, which stretched the
+// picture. So the real size is compared on every frame, and a new one is taken over at once.
+let sized = '';
+function fit() {
+  if (!stage.clientWidth || !stage.clientHeight) return;
+  if (sized !== [stage.clientWidth, stage.clientHeight, arch.clientWidth, arch.clientHeight, devicePixelRatio].join()) size();
+}
 function size() {
-  film?.size(stage.clientWidth, stage.clientHeight); const d = Math.min(devicePixelRatio || 1, 1.5); stars.width = arch.clientWidth * d; stars.height = arch.clientHeight * d;
+  sized = [stage.clientWidth, stage.clientHeight, arch.clientWidth, arch.clientHeight, devicePixelRatio].join();
+  if (stage.clientWidth && stage.clientHeight) film?.size(stage.clientWidth, stage.clientHeight); const d = Math.min(devicePixelRatio || 1, 1.5); stars.width = arch.clientWidth * d; stars.height = arch.clientHeight * d;
   if (!dust.length) dust = Array.from({ length: small ? 90 : 220 }, () => ({ x: Math.random(), y: Math.random(), z: .25 + Math.random() ** 3 * .9, f: .6 + Math.random() * 1.6, c: Math.random() < .14 ? '#f0b565' : '#dfe4ff' })); measure();
 }
 addEventListener('resize', size); size(); document.fonts?.ready.then(measure);
 let viewer = null;
 function tick(ms) {
   requestAnimationFrame(tick); const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t; lenis?.raf(ms);
-  if (pv.open) { viewer?.frame(dt, t); return; }
+  fit(); if (pv.open) { viewer?.frame(dt, t); return; }
   const y = scrollY, len = filmEl.offsetHeight - innerHeight, p = clamp(y / Math.max(1, len));
   if (Math.abs(y - lastY) > 4) { nav.classList.toggle('up', y > lastY && y > innerHeight * .5); lastY = y; }
-  if (y < filmEl.offsetHeight && film?.ok) {
+  if (y < filmEl.offsetHeight && film?.ok && film.w) {
     spin += (spinTo - spin) * (1 - Math.exp(-dt * 7)); flip += (flipTo - flip) * (1 - Math.exp(-dt * 6)); film.spin = spin; film.flip = flip;
     if (p > AT.last && spinTo % set.length) spinTo = 0;
     film.frame(p, dt, t);
