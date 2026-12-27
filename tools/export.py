@@ -46,6 +46,10 @@ G={'gorilla-back':('cut/r_G3','cut/G3'),'leopard-back':('src/L1','cut/L1'),'lion
  **{n:P('plain-'+n) for n in ['back','front','wback','wfront']}}
 NEW=['fire','archer','gsweats','kid','mjog','lhood','slash','clawox','twotone','eye','coach','jeansice','jeans','joggers']
 if 'new' in sys.argv: G={n:P(n) for x in NEW for n in(x,x+'-b')};G.update({n:P(n) for n in('hills','hills-b','centaur','orbit','mcap','plain-front','s6')});G['front']=G.pop('plain-front')
+if 'colours' in sys.argv:   # every other colour; the 3D depth map is shared with the first colour, so none is written
+    T3=[f'{n}-{c}' for n,cs in {'archer':'black moss blue','s6':'brown blue white','s9':'moss blue white','kid':'black white blue','slash':'black white blue','eye':'black white blue','claw5':'black blue','s3':'black blue ice','plainback':'blue brown','plainfront':'blue moss ice',
+      'hoodfront':'black blue moss','fire':'black blue moss','lhood':'black blue moss','s2':'brown blue','claw':'moss oxblood ice','hills':'black oxblood ice','centaur':'black moss','orbit':'black moss oxblood','cap':'blue oxblood'}.items() for c in cs.split()]
+    T3+=[f'{n}-{c}{b}' for n,cs in {'jog':'blue grey','gsweats':'black grey blue','twotone':'black grey blue','jeans':'blue','coach':'black blue'}.items() for c in cs.split() for b in('','-b')];G={n:P(n) for n in T3}
 if len(sys.argv)>1: a,b=map(int,sys.argv[1].split('/'));G=dict(list(G.items())[a::b])
 for n,(a,m) in G.items():
     c=np.asarray(Image.open(a+'.png').convert('RGB'));M=np.asarray(Image.open(m+'.png').convert('L').resize((2048,2048)))
@@ -55,6 +59,7 @@ for n,(a,m) in G.items():
     c=c[idx[0],idx[1]]
     im=Image.fromarray(np.dstack([c,M]))
     for w,s in ((1400,''),(1000,'-m')): im.resize((w,w),3).save(f'{O}g-{n}{s}.webp',quality=86,method=5,exact=True)
+    if 'colours' in sys.argv:continue
     s=np.asarray(Image.fromarray(M).resize((512,512)))>128
     d=nd.distance_transform_edt(s)/512;D=.13;t=np.clip(d/D,0,1);h=np.sqrt(np.clip(1-(1-t)**2,0,1));h=nd.gaussian_filter(h,5)*s
     Image.fromarray((h*255).astype(np.uint8)).resize((256,256)).save(f'{O}d-{n}.png')

@@ -32,3 +32,6 @@ Put the file in `site/media/` and add a line to `CLIPS` in `src/data.js`, for ex
 `site/img/slash.webp` (name), `head.webp` (gorilla), `nav.webp` (small name) and `icon.png` (tab icon).
 
 Full-size logo files with clear backgrounds are in `logo/`.
+
+## Colours
+Each piece has its own colour plus the ones listed in `MORE` in `src/data.js`. Delete a line there to drop a colour. `tools/colours.py` dyes the blank garments and prints the design again; `tools/export.py 0/1 colours` writes the pictures.

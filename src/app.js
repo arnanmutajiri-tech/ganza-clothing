@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { ANIMALS, SETS, BASICS, ANIMAL_PIECES, CLOTH, SIZES, FACTS, PREORDER, WHATSAPP, byId, money } from './data.js';
+import { ANIMALS, SETS, BASICS, ANIMAL_PIECES, CLOTH, SIZES, FACTS, PREORDER, WHATSAPP, byId, colours, money } from './data.js';
 import { Film, AT, span, smooth, clamp } from './film.js';
 import { Viewer } from './viewer.js';
 
@@ -14,7 +14,8 @@ const dark = f => { const n = parseInt(f.slice(1), 16); return (n >> 16) * .3 + 
 const eyes = $('.eyes');
 ANIMALS.forEach((a, i) => { const b = el('button', 'eye', `<img src="img/${a.id}-chip.webp" alt="" width="240" height="240">`); b.type = 'button'; b.setAttribute('aria-label', a.name); b.setAttribute('aria-pressed', i === 0); b.onclick = () => choose(i); eyes.append(b); });
 const tile = p => {
-  const second = p.art ? `art-${p.art}` : p.other && `g-${p.other}-m`, b = el('button', `tile${second ? ' two' : ''}${dark(p.field) ? ' dark' : ''}${p.colour === 'White' ? ' lite' : ''}`, `<i class="in3" data-par="${small ? 14 : 26}"><img src="img/g-${p.hero}-m.webp" alt="" loading="lazy" width="720" height="720">${second ? `<img${p.art ? ' class="art"' : ''} src="img/${second}.webp" alt="" loading="lazy" width="900" height="900">` : ''}</i><b>${p.name}</b><span>${money(p.price)}</span>`);
+  const second = p.art ? `art-${p.art}` : p.other && `g-${p.other}-m`, b = el('button', `tile${second ? ' two' : ''}${dark(p.field) ? ' dark' : ''}${p.colour === 'White' ? ' lite' : ''}`, `<i class="in3" data-par="${small ? 14 : 26}"><img src="img/g-${p.hero}-m.webp" alt="" loading="lazy" width="720" height="720">${second ? `<img${p.art ? ' class="art"' : ''} src="img/${second}.webp" alt="" loading="lazy" width="900" height="900">` : ''}</i><em class="dyes">${ANIMAL_PIECES.includes(p) ? '' : colours(p).map(() => '<i></i>').join('')}</em><b>${p.name}</b><span>${money(p.price)}</span>`);
+  $$('.dyes i', b).forEach((n, k) => n.style.setProperty('--s', colours(p)[k].sw)); b.setAttribute('aria-label', `${p.name}, ${money(p.price)}${ANIMAL_PIECES.includes(p) ? '' : `, ${colours(p).length} colours`}`);
   b.type = 'button'; b.dataset.open = p.id; b.style.setProperty('--f', p.field); return b;
 };
 // the shop: one group of five for each eye, then the pieces that go with all of them
@@ -31,6 +32,17 @@ Object.entries(FACTS).forEach(([id, f], i) => {
   const d = el('article', `panel${i ? '' : ' on'}`, `<img src="img/${id}${small ? '-m' : ''}.webp" alt="${f.h}" loading="lazy" width="2048" height="1152"><div class="panel-t"><div class="panel-n"><h3>${f.h}</h3><p>${f.rw}</p></div><div class="panel-f"><p>${f.t}</p><a href="${f.src}" target="_blank" rel="noopener">Source: ${f.by}</a></div></div>`);
   d.style.setProperty('--x', f.x); d.tabIndex = 0; const on = () => $$('.panel').forEach(x => x.classList.toggle('on', x === d));
   d.addEventListener('pointerenter', on); d.addEventListener('focusin', on); d.addEventListener('click', on); panels.append(d);
+});
+// one kind of clothing at a time, from all the groups together
+const cats = $('.cats'), flat = $('.flat');
+[['Everything'], ['Tees', 'tee'], ['Hoodies', 'hoodie'], ['Jackets', 'bomber', 'jacket'], ['Joggers and sweats', 'joggers', 'sweats'], ['Jeans', 'jeans'], ['Caps', 'cap']].forEach(([name, ...kinds], i) => {
+  const b = el('button', 'cat', name); b.type = 'button'; b.setAttribute('aria-pressed', !i);
+  b.onclick = () => {
+    $$('.cat').forEach(x => x.setAttribute('aria-pressed', x === b)); groups.hidden = !!i; flat.hidden = !i;
+    const list = [...SETS.flat(), ...BASICS].filter(p => kinds.includes(p.kind)); flat.replaceChildren(...list.map(tile)); requestAnimationFrame(() => requestAnimationFrame(() => $$('.tile', flat).forEach(t => t.classList.add('in'))));
+    $('.cats-say').textContent = i ? `${list.length} pieces` : 'All pieces';
+  };
+  cats.append(b);
 });
 const measure = () => $$('.panel').forEach(p => p.style.setProperty('--h', $('.panel-f', p).offsetHeight + 'px'));
 
@@ -127,39 +139,42 @@ function parallax() { for (const p of par) if (p.on) { const r = p.box.getBoundi
 const pv = $('.pv'); let sel = { size: null };
 const openNow = d => { d.showModal(); lenis?.stop(); body.classList.add('locked'); };
 const closed = () => { if (!$('dialog[open]')) { lenis?.start(); body.classList.remove('locked'); } };
-function open(id, keep) {
-  const p = byId(id); if (!p) return; const was = sel.size; sel = { id, size: null };
+function open(id, keep, colour) {
+  const p = byId(id, colour) || byId(id); if (!p) return; const was = sel.size, swap = sel.id === id && pv.open; sel = { id, size: null, colour: p.colour };
   pv.style.setProperty('--f', p.field); pv.classList.toggle('dark', dark(p.field)); $('#pv-name').textContent = p.name; $('.pv-price').textContent = money(p.price) + (PREORDER ? ', pre-order' : ''); $('.pv-about').textContent = p.about; $('.pv-note').textContent = '';
   const cs = $('.pv-colours div'), sz = $('.pv-sizes div'); cs.replaceChildren(); sz.replaceChildren();
-  (ANIMAL_PIECES.includes(p) ? ANIMAL_PIECES : [p, byId(p.same)].filter(Boolean)).forEach(q => {
+  (ANIMAL_PIECES.includes(p) ? ANIMAL_PIECES : colours(byId(id))).forEach(q => {
     const b = el('button', 'sw'), on = q === p; b.type = 'button'; b.style.setProperty('--s', q.sw); b.setAttribute('aria-label', q.colour); b.setAttribute('aria-pressed', on); if (on) $('.pv-colours b').textContent = q.colour;
-    b.onclick = () => { if (!on) { open(q.id, true); $(`.sw[aria-label="${q.colour}"]`).focus(); } }; cs.append(b);
+    b.onclick = () => { if (!on) { open(q.id, true, q.colour); $(`.sw[aria-label="${q.colour}"]`).focus(); } }; cs.append(b);
   });
   const pick = (s, b) => { sel.size = s; $$('.sz', sz).forEach(x => x.setAttribute('aria-pressed', x === b)); $('.pv-sizes b').textContent = s; $('.pv-note').textContent = ''; };
   $('.pv-sizes b').textContent = 'pick one';
   SIZES[p.kind].forEach(s => { const b = el('button', 'sz', s); b.type = 'button'; b.setAttribute('aria-pressed', false); b.onclick = () => pick(s, b); sz.append(b); if (SIZES[p.kind].length === 1 || (keep && s === was)) pick(s, b); });
   if (!pv.open) { openNow(pv); pv.tabIndex = -1; pv.focus({ preventScroll: true }); }
-  if (location.hash !== `#/${id}`) history.replaceState(null, '', `#/${id}`);
+  const link = `#/${id}${p.key ? '/' + p.colour.toLowerCase().replace(' ', '-') : ''}`; if (location.hash !== link) history.replaceState(null, '', link);
   if (!viewer) try { viewer = new Viewer($('.pv-gl'), still, small); viewer.touched = () => $('.pv-hint').classList.add('off'); } catch { $('.pv-hint').textContent = ''; }
-  viewer?.show(p);
+  viewer?.show(p, swap);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); });
-$('.pv-x').onclick = () => pv.close(); pv.addEventListener('close', () => { history.replaceState(null, '', location.pathname + location.search); closed(); });
+$('.pv-x').onclick = () => pv.close();
+// while the view is still opening, its growing circle does not cover the Close button yet, so the press lands on the dialog
+pv.addEventListener('click', e => { if (e.target !== pv) return; const r = $('.pv-x').getBoundingClientRect(); if (e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8) pv.close(); });
+ pv.addEventListener('close', () => { history.replaceState(null, '', location.pathname + location.search); closed(); });
 
 /* ---------- bag ---------- */
 const bagD = $('.bag'), KEY = 'ganza-bag'; let bag = [];
-try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) bag = v.filter(x => x && byId(x.id) && SIZES[byId(x.id).kind].includes(x.size) && Number.isInteger(x.n) && x.n > 0 && x.n < 100).map(({ id, size, n }) => ({ id, size, n })); } catch { /* start empty */ }
+try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) bag = v.filter(x => x && byId(x.id) && (!x.colour || byId(x.id, x.colour)) && SIZES[byId(x.id).kind].includes(x.size) && Number.isInteger(x.n) && x.n > 0 && x.n < 100).map(({ id, size, n, colour }) => ({ id, size, n, colour: colour || byId(id).colour })); } catch { /* start empty */ }
 function drawBag() {
   try { localStorage.setItem(KEY, JSON.stringify(bag)); } catch { /* private mode */ }
   const n = bag.reduce((a, x) => a + x.n, 0); $('.bag-btn b').textContent = n; $('.bag-btn').setAttribute('aria-label', `Bag, ${n} ${n === 1 ? 'piece' : 'pieces'}`);
   const l = $('.bag-list'); l.replaceChildren(); $('.bag-total b').textContent = money(bag.reduce((a, x) => a + x.n * byId(x.id).price, 0)); $('.bag-pay').disabled = !n; $('.bag-note').textContent = '';
   if (!n) l.append(el('li', 'bag-empty', 'Nothing in here yet. The archer is waiting.'));
-  bag.forEach((x, i) => { const p = byId(x.id), li = el('li', '', `<img src="img/g-${p.hero}-m.webp" alt="" width="84" height="84"><div><b>${p.name}</b><small>${byId(x.id).colour}, ${x.size}</small><div class="qty"><button type="button" aria-label="One less">−</button><i>${x.n}</i><button type="button" aria-label="One more">+</button></div></div><strong>${money(p.price * x.n)}</strong>`);
+  bag.forEach((x, i) => { const p = byId(x.id, x.colour), li = el('li', '', `<img src="img/g-${p.hero}-m.webp" alt="" width="84" height="84"><div><b>${p.name}</b><small>${p.colour}, ${x.size}</small><div class="qty"><button type="button" aria-label="One less">−</button><i>${x.n}</i><button type="button" aria-label="One more">+</button></div></div><strong>${money(p.price * x.n)}</strong>`);
     const [a, b] = $$('button', li); a.onclick = () => { if (--x.n < 1) bag.splice(i, 1); drawBag(); $('.bag-x').focus(); }; b.onclick = () => { x.n = Math.min(99, x.n + 1); drawBag(); $$('.qty', l)[i].lastElementChild.focus(); }; l.append(li); });
 }
 $('.pv-add').onclick = () => {
-  const p = byId(sel.id), note = $('.pv-note'); if (!sel.size) { note.textContent = 'Pick a size first.'; $('.sz').focus(); return; }
-  const same = bag.find(x => x.id === p.id && x.size === sel.size); if (same) same.n = Math.min(99, same.n + 1); else bag.push({ id: p.id, size: sel.size, n: 1 });
+  const p = byId(sel.id, sel.colour), note = $('.pv-note'); if (!sel.size) { note.textContent = 'Pick a size first.'; $('.sz').focus(); return; }
+  const same = bag.find(x => x.id === p.id && x.size === sel.size && x.colour === p.colour); if (same) same.n = Math.min(99, same.n + 1); else bag.push({ id: p.id, colour: p.colour, size: sel.size, n: 1 });
   drawBag(); re($('.bag-btn'), 'pop'); pv.close(); openNow(bagD);
 };
 $('.bag-btn').onclick = () => openNow(bagD); $('.bag-x').onclick = () => bagD.close(); bagD.addEventListener('close', closed); bagD.addEventListener('click', e => { if (e.target === bagD) bagD.close(); });
@@ -167,7 +182,7 @@ $('.bag-btn').onclick = () => openNow(bagD); $('.bag-x').onclick = () => bagD.cl
 $('.bag-end').onsubmit = e => {
   e.preventDefault(); const f = e.target, name = f.elements.name, area = f.elements.area, miss = [name, area].find(i => !i.value.trim());
   [name, area].forEach(i => i.setAttribute('aria-invalid', !i.value.trim())); if (miss) { $('.bag-note').textContent = miss === name ? 'Add your name so we know who to answer.' : 'Add your area so we can plan delivery.'; miss.focus(); return; }
-  const lines = bag.map(x => `${x.n} x ${byId(x.id).name}, ${byId(x.id).colour}, size ${x.size}: ${money(byId(x.id).price * x.n)}`);
+  const lines = bag.map(x => `${x.n} x ${byId(x.id).name}, ${x.colour}, size ${x.size}: ${money(byId(x.id).price * x.n)}`);
   const what = [...lines, '', `Total: ${money(bag.reduce((a, x) => a + x.n * byId(x.id).price, 0))}`, `Name: ${name.value.trim()}`, `Area: ${area.value.trim()}`].join('\n');
   if (order.what !== what) order = { what, no: orderNo() }; // going back and forth keeps the number, a changed order gets a new one
   const text = `${PREORDER ? 'Pre-order' : 'Order'} ${order.no}\nHello GANZA, I would like:\n\n${what}\n\nI will pay with MoMo once you confirm.`;
@@ -201,6 +216,6 @@ addEventListener('keydown', e => {
 
 /* ---------- start ---------- */
 const n = $('.load-n'); let shown = 0; const count = setInterval(() => { shown = Math.min(97, shown + 4 + Math.random() * 9 | 0); n.textContent = shown; }, 60);
-const ready = () => { clearInterval(count); n.textContent = 100; setTimeout(() => body.classList.remove('loading'), 180); const h = location.hash; if (h.startsWith('#/')) open(h.slice(2)); else if (h.length > 1 && /^#[a-z]+$/.test(h) && $(h)) setTimeout(() => go($(h).getBoundingClientRect().top + scrollY, true), 60); };
+const ready = () => { clearInterval(count); n.textContent = 100; setTimeout(() => body.classList.remove('loading'), 180); const h = location.hash; if (h.startsWith('#/')) { const [id, c] = h.slice(2).split('/'), p = byId(id); if (p) open(id, false, c && colours(p).find(q => q.colour.toLowerCase().replace(' ', '-') === c)?.colour); } else if (h.length > 1 && /^#[a-z]+$/.test(h) && $(h)) setTimeout(() => go($(h).getBoundingClientRect().top + scrollY, true), 60); };
 requestAnimationFrame(tick);
 if (film) Promise.race([film.start(), new Promise((_, no) => setTimeout(no, 15000))]).then(() => { film.ok = true; ready(); film.rest().catch(() => {}); }).catch(() => { document.documentElement.classList.add('nogl'); ready(); }); else ready();

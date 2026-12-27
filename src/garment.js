@@ -36,14 +36,14 @@ export class Garment {
     const s = small ? '-m' : '';
     const geo = new THREE.PlaneGeometry(1, 1, seg, seg);
     const deep = p.kind === 'cap' ? 0.2 : 0.085;
-    const side = async (name, dir) => {
-      const [map, dep] = await Promise.all([tex(`img/g-${name}${s}.webp`), tex(`img/d-${name}.png`)]);
+    const side = async (name, dir, shape = name) => {
+      const [map, dep] = await Promise.all([tex(`img/g-${name}${s}.webp`), tex(`img/d-${shape}.png`)]);
       const m = new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true, side: this.full ? THREE.FrontSide : THREE.DoubleSide,
         uniforms: { tMap: { value: map }, tDepth: { value: dep }, uDeep: { value: deep }, uSide: { value: dir }, uAlpha: { value: this.alpha ?? 1 }, uShade: { value: 1 }, uRim: { value: new THREE.Vector3(...p.glow) } } });
       this.mats.push(m); this.obj.add(new THREE.Mesh(geo, m));
     };
     // hero = the side with the big artwork (the back, except on the tee); it is the side facing the viewer at angle 0
-    this.ready = Promise.all(this.full ? [side(p.hero, 1), side(p.other, -1)] : [side(p.hero, 1)]);
+    this.ready = Promise.all(this.full ? [side(p.hero, 1, p.depth?.[0]), side(p.other, -1, p.depth?.[1])] : [side(p.hero, 1, p.depth?.[0])]);
   }
   set(alpha, shade) { this.alpha = alpha; for (const m of this.mats) { m.uniforms.uAlpha.value = alpha; m.uniforms.uShade.value = shade; } this.obj.visible = alpha > 0.004; }
   // give the graphics memory back; it fills again by itself if the piece is shown later
