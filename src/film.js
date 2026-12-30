@@ -100,6 +100,7 @@ export class Film {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false;
     this.maxDpr = small ? 2 : 1.75; this.minDpr = small ? 1.5 : 1;
+    if (document.documentElement.classList.contains('tv')) { this.maxDpr = .8; this.minDpr = .5; } // a big picture and a small processor
     const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
     const U = {}; for (const k of ['tA', 'tAm', 'tAe', 'tB', 'tBm', 'tRing', 'tRail', 'tRoof']) U[k] = { value: blank };
     for (const k of ['uTime', 'uShiftY', 'uMix', 'uLogS', 'uFocus', 'uReveal', 'uSpeed', 'uDark', 'uGlowA', 'uRail', 'uRailZ', 'uRoof', 'uRoofZ']) U[k] = { value: 0 };

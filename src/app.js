@@ -5,7 +5,7 @@ import { Viewer } from './viewer.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = matchMedia('(max-width:820px)').matches;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = matchMedia('(max-width:820px)').matches || document.documentElement.classList.contains('tv'); // a TV gets the light version
 const body = document.body, filmEl = $('.film'), stage = $('.stage');
 history.scrollRestoration = 'manual';
 
@@ -205,6 +205,13 @@ $('.order-tel').textContent = `+${WHATSAPP.replace(/^(\d{3})(\d{3})(\d{3})(\d{3}
 $('.foot .wa').href = waLink('Hello GANZA, I have a question.');
 if (PREORDER) { $('.pv-add').textContent = 'Pre-order this'; $('.bag-pay').textContent = 'Review my pre-order'; }
 drawBag();
+
+/* ---------- TV remote (js/tv.js): in the ring, left and right turn it and OK opens the piece in front ---------- */
+window.tvKeys = (dir, on) => {
+  if (!inRing || $('dialog[open]') || (on && on.closest('header'))) return 0;
+  if (dir === 'left' || dir === 'right') return on && on.closest('.piece-buy') ? 0 : 'site';
+  if (dir === 'ok' && !(on && on.closest('.piece-buy'))) { $('.piece-open').click(); return true; }
+};
 
 /* ---------- F: full view ---------- */
 addEventListener('keydown', e => {
