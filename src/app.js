@@ -19,7 +19,7 @@ const tile = p => {
   b.type = 'button'; b.dataset.open = p.id; b.style.setProperty('--f', p.field); return b;
 };
 // the shop: one group of five for each eye, then the pieces that go with all of them
-const wall = list => { const w = el('div', 'wall'); w.append(...list.map(tile)); if (!small) { const i = $('.tile img:not(.art)', w); i.src = i.src.replace('-m.webp', '.webp'); } return w; };
+const wall = list => { const w = el('div', 'wall'); w.append(...list.map(tile)); if (!small || window.tvRatio) { const i = $('.tile img:not(.art)', w); i.src = i.src.replace('-m.webp', '.webp'); } return w; };
 const groups = $('.groups');
 SETS.forEach((list, i) => {
   const a = ANIMALS[i], g = el('section', 'group', `<header><img src="img/${a.id}-chip.webp" alt="" loading="lazy" width="240" height="240"><h3>${a.name}</h3><p>${a.line}</p><button class="lnk" type="button">Go in through this eye</button></header>`);
@@ -29,7 +29,7 @@ SETS.forEach((list, i) => {
 $('.trio').append(...ANIMAL_PIECES.map(tile));
 const panels = $('.panels');
 Object.entries(FACTS).forEach(([id, f], i) => {
-  const d = el('article', `panel${i ? '' : ' on'}`, `<img src="img/${id}${small ? '-m' : ''}.webp" alt="${f.h}" loading="lazy" width="2048" height="1152"><div class="panel-t"><div class="panel-n"><h3>${f.h}</h3><p>${f.rw}</p></div><div class="panel-f"><p>${f.t}</p><a href="${f.src}" target="_blank" rel="noopener">Source: ${f.by}</a></div></div>`);
+  const d = el('article', `panel${i ? '' : ' on'}`, `<img src="img/${id}${window.tvRatio ? '-t' : small ? '-m' : ''}.webp" alt="${f.h}" loading="lazy" width="2048" height="1152"><div class="panel-t"><div class="panel-n"><h3>${f.h}</h3><p>${f.rw}</p></div><div class="panel-f"><p>${f.t}</p><a href="${f.src}" target="_blank" rel="noopener">Source: ${f.by}</a></div></div>`);
   d.style.setProperty('--x', f.x); d.tabIndex = 0; const on = () => $$('.panel').forEach(x => x.classList.toggle('on', x === d));
   d.addEventListener('pointerenter', on); d.addEventListener('focusin', on); d.addEventListener('click', on); panels.append(d);
 });

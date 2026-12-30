@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Garment } from './garment.js';
 export class Viewer {
   constructor(canvas, still, small) {
-    this.c = canvas; this.still = still; this.small = small;
+    this.c = canvas; this.still = still; this.small = small && !window.tvRatio; // one piece at a time: a TV shows the big photo
     this.r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); this.r.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(26, 1, .1, 20); this.cam.position.z = 3; this.items = new Map(); this.a = 0; this.v = 0; this.x = 0; this.grow = 0;
     const sh = document.createElement('canvas'); sh.width = sh.height = 128; const g = sh.getContext('2d'), q = g.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, 'rgba(0,0,0,.55)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
@@ -24,7 +24,7 @@ export class Viewer {
   }
   frame(dt, t) {
     const c = this.c, w = c.clientWidth, h = c.clientHeight; if (!w || !this.cur) return;
-    if (w !== this.w || h !== this.h) { this.w = w; this.h = h; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+    if (w !== this.w || h !== this.h) { this.w = w; this.h = h; this.r.setPixelRatio(Math.min(window.tvRatio?.(1920) || devicePixelRatio || 1, 2)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
     const lim = this.cur.full ? Infinity : .85;
     if (!this.held) {
       if (this.goal != null) { this.a += (this.goal - this.a) * (1 - Math.exp(-dt * 5)); if (Math.abs(this.goal - this.a) < .002) this.goal = null; }

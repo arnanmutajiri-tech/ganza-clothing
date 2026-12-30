@@ -10,6 +10,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // Where each part of the film sits, 0..1 along the scroll.
 export const AT = { zoom: 0, ring: 0.27, through: 0.42, pieces: 0.50, last: 0.76, rail: 0.795, roof: 0.895 };
+// TV: how many pixels across for [the clothes, the background at rest (0 = same as the clothes), the background while moving], step by step for slower TVs
+const SLOW = [[1920, 0, 960], [1920, 1280, 800], [1600, 960, 640], [1280, 800, 640]];
 const N = SETS[0].length, STEP = Math.PI * 2 / N, RAD = 1.55;
 
 const frag = `
@@ -96,11 +98,14 @@ void main(){
 
 export class Film {
   constructor(canvas, { small, still }) {
-    this.small = small; this.still = still; this.s = small ? '-m' : '';
+    const tv = this.tv = document.documentElement.classList.contains('tv');
+    this.small = small; this.still = still; this.s = tv ? '-t' : small ? '-m' : ''; // -t: Full HD, made for a TV
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false;
     this.maxDpr = small ? 2 : 1.75; this.minDpr = small ? 1.5 : 1;
-    if (document.documentElement.classList.contains('tv')) { this.maxDpr = .8; this.minDpr = .5; } // a big picture and a small processor
+    // A TV has a big picture and a small processor. The clothes are always drawn in Full HD. The background behind them, the
+    // costly part, is drawn small and stretched while it rushes by, and also at rest on a TV that is too slow (see SLOW).
+    if (tv) { const o = { depthBuffer: false, generateMipmaps: false }; this.fast = new THREE.WebGLRenderTarget(2, 2, o); this.calm = new THREE.WebGLRenderTarget(2, 2, o); this.level = 0; }
     const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
     const U = {}; for (const k of ['tA', 'tAm', 'tAe', 'tB', 'tBm', 'tRing', 'tRail', 'tRoof']) U[k] = { value: blank };
     for (const k of ['uTime', 'uShiftY', 'uMix', 'uLogS', 'uFocus', 'uReveal', 'uSpeed', 'uDark', 'uGlowA', 'uRail', 'uRailZ', 'uRoof', 'uRoofZ']) U[k] = { value: 0 };
@@ -110,6 +115,7 @@ export class Film {
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ defines: { TAPS: small ? 5 : 9 }, uniforms: U, fragmentShader: frag, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', depthTest: false, depthWrite: false }));
     this.bg = new THREE.Scene(); this.bg.add(this.quad); this.quad.frustumCulled = false;
     this.cam0 = new THREE.Camera();
+    if (tv) { this.copy = new THREE.Scene(); const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.cu = { t: { value: null } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,u);}', depthTest: false, depthWrite: false })); m.frustumCulled = false; this.copy.add(m); }
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(30, 1, 0.1, 30);
     this.ring = new THREE.Group(); this.scene.add(this.ring); this.pieces = [];
     this.sets = []; this.on = 0; this.animal = 0; this.p = 0; this.lastLog = null; this.spin = 0; this.mouse = [0, 0]; this.glow = [...ANIMALS[0].glow]; this.front = -1;
@@ -149,8 +155,9 @@ export class Film {
     if (this.still) { this.setA(x); this.moving = null; }
   }
   size(w, h) {
-    this.w = w; this.h = h; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.maxDpr)); this.r.setSize(w, h, false);
-    this.r.getDrawingBufferSize(this.u.uRes.value); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    this.w = w; this.h = h; this.r.setPixelRatio(this.tv ? window.tvRatio(SLOW[this.level][0]) : Math.min(devicePixelRatio || 1, this.maxDpr)); this.r.setSize(w, h, false);
+    this.r.getDrawingBufferSize(this.full ||= new THREE.Vector2()); this.u.uRes.value.copy(this.full); 
+    if (this.tv) { const [, a, b] = SLOW[this.level]; if (a) this.calm.setSize(a, Math.round(a * h / w)); this.fast.setSize(b, Math.round(b * h / w)); } this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     const asp = w / h; this.tall = asp < 0.8;
     this.base = this.tall ? 1.3 : 1.14; this.wide = Math.max(1, asp / 1.77778); this.u.uBase.value = this.base; this.u.uShiftY.value = this.tall ? 0.10 : 0.15;
   }
@@ -162,7 +169,8 @@ export class Film {
   frame(p, dt, time) {
     // A slow machine gets a slightly smaller picture, never a blocky one. Loading does not count, and neither does
     // a phone in low power mode, which is held at 30 frames a second however little there is to draw.
-    if (this.all) { this.slow = (this.slow || 0) * 0.97 + (dt > 0.042 ? 0.03 : 0); if (this.slow > 0.6 && this.maxDpr > this.minDpr) { this.maxDpr = Math.max(this.minDpr, Math.min(this.maxDpr, devicePixelRatio) - 0.25); this.slow = 0; this.size(this.w, this.h); } }
+    if (this.all) { this.slow = (this.slow || 0) * 0.97 + (dt > 0.042 ? 0.03 : 0); if (this.slow > 0.6 && this.tv) { if (this.level < SLOW.length - 1) { this.level++; this.slow = 0; this.size(this.w, this.h); } }
+      else if (this.slow > 0.6 && this.maxDpr > this.minDpr) { this.maxDpr = Math.max(this.minDpr, Math.min(this.maxDpr, devicePixelRatio) - 0.25); this.slow = 0; this.size(this.w, this.h); } }
     const u = this.u; this.p = p;
     if (this.moving) { this.mt = p > 0.03 ? 1 : Math.min(1, this.mt + dt / 1.15); u.uMix.value = smooth(this.mt); if (this.mt >= 1) { this.setA(this.moving); this.moving = null; u.uMix.value = 0; } }
     const Re = u.uEyeA.value.z, L0 = Math.log(this.base);
@@ -187,7 +195,12 @@ export class Film {
     this.turn = ease + this.spin; const front = this.frontNow = ((Math.round(this.turn) % N) + N) % N;
     const target = p < AT.through ? ANIMALS[this.animal].glow : SETS[this.on][front].glow;
     for (let i = 0; i < 3; i++) this.glow[i] = lerp(this.glow[i], target[i], this.still ? 1 : 0.07); u.uGlow.value.set(...this.glow);
-    this.r.clear(); this.r.render(this.bg, this.cam0);
+    this.r.clear();
+    const t2 = !this.tv ? null : u.uSpeed.value > 0 ? this.fast : SLOW[this.level][1] ? this.calm : null;
+    if (t2) {
+      u.uRes.value.set(t2.width, t2.height); this.r.setRenderTarget(t2); this.r.render(this.bg, this.cam0); this.r.setRenderTarget(null);
+      u.uRes.value.copy(this.full); this.cu.t.value = t2.texture; this.r.render(this.copy, this.cam0);
+    } else this.r.render(this.bg, this.cam0);
     if (inn > 0 && p < AT.rail + 0.06 && this.pieces.length) this.drawPieces(inn, p, time);
     if (CLIPS.length) this.clips(p);
   }

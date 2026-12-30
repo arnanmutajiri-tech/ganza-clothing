@@ -4,7 +4,7 @@
      picture is downloaded again and an unchanged one never is.
    - Films, comics and other big files: saved once the visitor has opened them. */
 var NAME = 'arnan';
-var VERSION = '773e11b60a';
+var VERSION = '8d84123f16';
 var CLEAN = true;
 var OLD = ['ag-core-', 'ag-comics-', 'f1-core-', 'f1-video-'];
 // path: [fingerprint, group]  c = pages, code, fonts  p = pictures  d = documents  x = big files
@@ -30,9 +30,11 @@ var FILES = {
 "img/art-9.webp": ["50be6bc27f","p"],
 "img/crane-chip.webp": ["ed30817ae4","p"],
 "img/crane-eye-m.webp": ["5ae88129cb","p"],
+"img/crane-eye-t.webp": ["be7544f3bd","p"],
 "img/crane-eye.webp": ["9a24829889","p"],
 "img/crane-m.webp": ["e73598897e","p"],
 "img/crane-matte.webp": ["c6b4a3bac0","p"],
+"img/crane-t.webp": ["6ad94b4157","p"],
 "img/crane.webp": ["54a78b4001","p"],
 "img/d-archer-b.png": ["12ec9db3ed","p"],
 "img/d-archer.png": ["1790a575f5","p"],
@@ -340,59 +342,77 @@ var FILES = {
 "img/g-wfront.webp": ["95b6fa8d55","p"],
 "img/gorilla-chip.webp": ["ff7a7d8ef5","p"],
 "img/gorilla-eye-m.webp": ["7f419c6543","p"],
+"img/gorilla-eye-t.webp": ["1f61b8a7ca","p"],
 "img/gorilla-eye.webp": ["69f8989b7c","p"],
 "img/gorilla-m.webp": ["b702fc5fbd","p"],
 "img/gorilla-matte.webp": ["491c57c369","p"],
+"img/gorilla-t.webp": ["1ae6ddd62a","p"],
 "img/gorilla.webp": ["39ea9039b5","p"],
 "img/head-m.webp": ["9f88eb4f0e","p"],
 "img/head.webp": ["8bdee94605","p"],
 "img/icon.png": ["ac0a6353cd","p"],
 "img/leopard-chip.webp": ["16aae1dd55","p"],
 "img/leopard-eye-m.webp": ["24c38c6018","p"],
+"img/leopard-eye-t.webp": ["a572523666","p"],
 "img/leopard-eye.webp": ["e722f02033","p"],
 "img/leopard-m.webp": ["451a04247c","p"],
 "img/leopard-matte.webp": ["f3f9ad5b99","p"],
+"img/leopard-t.webp": ["f68fc094a3","p"],
 "img/leopard.webp": ["4e69f3baaa","p"],
 "img/lion-chip.webp": ["53e9a31a71","p"],
 "img/lion-eye-m.webp": ["297752b848","p"],
+"img/lion-eye-t.webp": ["91216ac771","p"],
 "img/lion-eye.webp": ["e8c1b7e585","p"],
 "img/lion-m.webp": ["ebdc150a51","p"],
 "img/lion-matte.webp": ["edc7ed4c7f","p"],
+"img/lion-t.webp": ["c93188bdec","p"],
 "img/lion.webp": ["1f72c3cc26","p"],
 "img/nav.webp": ["db1ae5a78b","p"],
 "img/rail-crane-m.webp": ["7bfa8bdba8","p"],
+"img/rail-crane-t.webp": ["72d2664f67","p"],
 "img/rail-crane.webp": ["13530293bb","p"],
 "img/rail-leopard-m.webp": ["1e694c037b","p"],
+"img/rail-leopard-t.webp": ["625f8803c5","p"],
 "img/rail-leopard.webp": ["c3e6a9c5a2","p"],
 "img/rail-lion-m.webp": ["22f61a9e56","p"],
+"img/rail-lion-t.webp": ["436978972d","p"],
 "img/rail-lion.webp": ["43f121be31","p"],
 "img/rail-m.webp": ["3d05560848","p"],
+"img/rail-t.webp": ["ce9e67cb27","p"],
 "img/rail.webp": ["9503d47f51","p"],
 "img/ring-crane-m.webp": ["598a69083b","p"],
+"img/ring-crane-t.webp": ["23da699072","p"],
 "img/ring-crane.webp": ["ff691830f9","p"],
 "img/ring-leopard-m.webp": ["5b338196b3","p"],
+"img/ring-leopard-t.webp": ["2ba9875ca7","p"],
 "img/ring-leopard.webp": ["8c5bd00c04","p"],
 "img/ring-lion-m.webp": ["802f37257a","p"],
+"img/ring-lion-t.webp": ["ecf54c0785","p"],
 "img/ring-lion.webp": ["4cd37ce01d","p"],
 "img/ring-m.webp": ["3b5f6592c9","p"],
+"img/ring-t.webp": ["c31d8a7ebc","p"],
 "img/ring.webp": ["54a8947078","p"],
 "img/rooftop-crane-m.webp": ["12d28aabce","p"],
+"img/rooftop-crane-t.webp": ["168d090b5c","p"],
 "img/rooftop-crane.webp": ["7b01e24e4a","p"],
 "img/rooftop-leopard-m.webp": ["37c50cf140","p"],
+"img/rooftop-leopard-t.webp": ["7642c37a61","p"],
 "img/rooftop-leopard.webp": ["b94a443e1a","p"],
 "img/rooftop-lion-m.webp": ["88ecf747b7","p"],
+"img/rooftop-lion-t.webp": ["7e4b3c7d92","p"],
 "img/rooftop-lion.webp": ["e9e27cf937","p"],
 "img/rooftop-m.webp": ["7a1905fc3a","p"],
 "img/rooftop-matte.webp": ["d5f7fce270","p"],
+"img/rooftop-t.webp": ["a58d60e799","p"],
 "img/rooftop.webp": ["0674e047cf","p"],
 "img/share.jpg": ["57b783581c","p"],
 "img/slash-m.webp": ["f825012a89","p"],
 "img/slash.webp": ["0c2c4a2bb6","p"],
-"index.html": ["a736e35142","c"],
-"js/app.js": ["e32c7f365a","c"],
-"js/pwa.js": ["64fbb67f6d","c"],
-"js/tv.css": ["2d794c6505","c"],
-"js/tv.js": ["f8b40b9941","c"],
+"index.html": ["d225d10da8","c"],
+"js/app.js": ["1ac24c0d4f","c"],
+"js/pwa.js": ["01c212de24","c"],
+"js/tv.css": ["30c627b0e7","c"],
+"js/tv.js": ["9a441328f5","c"],
 "manifest.webmanifest": ["534b005b4f","c"]
 };
 
@@ -444,10 +464,12 @@ function saveAll(list) {
 }
 function group(g) { return Object.keys(FILES).filter(function (p) { return FILES[p][1] === g; }); }
 
-// Phone and computer versions of one picture or film: name-m, name-s and name.
+// Phone, TV and computer versions of one picture or film: name-m or name-s, name-t and name. small: true, false or 'tv'.
 function forScreen(list, small) {
   return list.filter(function (p) {
-    var m = /^(.*?)(-m)?(\.\w+)$/.exec(p);
+    var m = /^(.*?)(-m|-t)?(\.\w+)$/.exec(p);
+    if (m[2] === '-t' && (FILES[m[1] + m[3]] || FILES[m[1] + '-m' + m[3]])) return small === 'tv';
+    if (small === 'tv' && FILES[m[1] + '-t' + m[3]]) return false;
     if (m[2]) return small || !FILES[m[1] + m[3]];
     return !small || !(FILES[m[1] + '-m' + m[3]] || FILES[m[1] + '-s' + m[3]]);
   });
@@ -527,8 +549,8 @@ function fresh(req, p, page) {
 // A picture that was never saved: another size of it, or an empty one instead of a broken icon.
 function standIn(p, req) {
   if (req.destination !== 'image') return Response.error();
-  var m = /^(.*?)(-m|-s|-hd)?(\.\w+)$/.exec(p || ''), tries = [];
-  if (m) ['', '-hd', '-m', '-s'].forEach(function (s) { var q = m[1] + s + m[3]; if (q !== p && FILES[q]) tries.push(q); });
+  var m = /^(.*?)(-m|-s|-t|-hd)?(\.\w+)$/.exec(p || ''), tries = [];
+  if (m) ['', '-hd', '-t', '-m', '-s'].forEach(function (s) { var q = m[1] + s + m[3]; if (q !== p && FILES[q]) tries.push(q); });
   return tries.reduce(function (w, q) { return w.then(function (hit) { return hit || saved(q); }); }, Promise.resolve())
     .then(function (hit) {
       return hit || new Response('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>', { headers: { 'Content-Type': 'image/svg+xml' } });
